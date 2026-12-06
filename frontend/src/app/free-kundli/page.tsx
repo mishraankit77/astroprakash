@@ -6,21 +6,67 @@ import { Footer } from "@/components/Footer";
 import { KundliChart } from "@/components/KundliChart";
 import { WalletModal } from "@/components/WalletModal";
 import { useLanguage } from "@/context/LanguageContext";
+import { getApiBaseUrl } from "@/config/siteConfig";
 import {
   Compass,
   User,
   Calendar,
   Clock,
   MapPin,
-  Sparkles,
   AlertTriangle,
   ShieldCheck,
-  CheckCircle2,
-  Share2,
-  Printer,
-  ChevronRight,
 } from "lucide-react";
 import Link from "next/link";
+
+interface KundliPlanet {
+  planet: string;
+  planetHindi?: string;
+  sign: string;
+  signHindi?: string;
+  degree: string | number;
+  house: number;
+  nakshatra: string;
+  pada: number;
+  lord: string;
+  lordHindi?: string;
+}
+
+interface KundliDashaItem {
+  planet: string;
+  planetHindi?: string;
+  duration: string;
+  durationHindi?: string;
+  start: string;
+  end: string;
+  isActive?: boolean;
+}
+
+interface KundliResult {
+  lagna: { sign: string; signHindi?: string; lord: string; lordHindi?: string; degree: string | number };
+  moonSign: { sign: string; signHindi?: string; lord: string; lordHindi?: string; nakshatra: string; pada: number };
+  dosha: {
+    mangalDosha: {
+      isManglik: boolean;
+      severity: string;
+      severityHindi?: string;
+      description: string;
+      descriptionHindi?: string;
+      remedy: string;
+      remedyHindi?: string;
+    };
+    sadeSati: {
+      status: string;
+      statusHindi?: string;
+      description: string;
+      descriptionHindi?: string;
+      remedy: string;
+      remedyHindi?: string;
+    };
+  };
+  housePlanets: Record<number, string[]>;
+  planets: KundliPlanet[];
+  vimshottariDasha: KundliDashaItem[];
+}
 
 export default function FreeKundliPage() {
   const { language, t } = useLanguage();
@@ -33,27 +79,57 @@ export default function FreeKundliPage() {
   });
 
   const [loading, setLoading] = useState(false);
-  const [kundliResult, setKundliResult] = useState<any>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [kundliResult, setKundliResult] = useState<KundliResult | null>(null);
   const [walletOpen, setWalletOpen] = useState(false);
   const [walletBalance, setWalletBalance] = useState(100);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmedName = formData.name.trim();
+    const trimmedPlace = formData.place.trim();
+
+    if (!trimmedName || !trimmedPlace) {
+      setFormError(
+        language === "hi"
+          ? "कृपया मान्य नाम और जन्म स्थान दर्ज करें (केवल रिक्त स्थान मान्य नहीं हैं)।"
+          : "Please enter a valid full name and birth place (cannot be blank or whitespace only)."
+      );
+      return;
+    }
+
+    setFormError(null);
     setLoading(true);
 
     try {
-      const res = await fetch("http://127.0.0.1:8000/api/kundli/generate", {
+      const payload = {
+        ...formData,
+        name: trimmedName,
+        place: trimmedPlace,
+      };
+      const res = await fetch(`${getApiBaseUrl()}/api/kundli/generate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
 
       if (res.ok) {
         const data = await res.json();
         setKundliResult(data);
+      } else {
+        setFormError(
+          language === "hi"
+            ? "कुंडली तैयार करने में समस्या आई। कृपया पुनः प्रयास करें।"
+            : "Unable to generate Kundli right now. Please check your details and try again."
+        );
       }
     } catch (e) {
       console.error(e);
+      setFormError(
+        language === "hi"
+          ? "सर्वर से संपर्क नहीं हो सका। कृपया पुनः प्रयास करें।"
+          : "Unable to reach the Kundli service right now. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -93,7 +169,10 @@ export default function FreeKundliPage() {
                   type="text"
                   required
                   value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  onChange={(e) => {
+                    if (formError) setFormError(null);
+                    setFormData({ ...formData, name: e.target.value });
+                  }}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 focus:outline-none focus:border-orange-500 text-sm"
                   placeholder={language === "hi" ? "उदा. रोहित शर्मा" : "e.g. Rohit Sharma"}
                 />
@@ -155,12 +234,25 @@ export default function FreeKundliPage() {
                   type="text"
                   required
                   value={formData.place}
-                  onChange={(e) => setFormData({ ...formData, place: e.target.value })}
+                  onChange={(e) => {
+                    if (formError) setFormError(null);
+                    setFormData({ ...formData, place: e.target.value });
+                  }}
                   className="w-full px-3 py-2 rounded-xl border border-neutral-200 focus:outline-none focus:border-orange-500 text-sm"
                   placeholder={language === "hi" ? "उदा. नई दिल्ली, भारत" : "City, State"}
                 />
               </div>
             </div>
+
+            {formError && (
+              <div
+                role="alert"
+                className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700"
+              >
+                <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
+                <span>{formError}</span>
+              </div>
+            )}
 
             <button
               type="submit"
@@ -256,7 +348,7 @@ export default function FreeKundliPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-neutral-50">
-                    {kundliResult.planets.map((p: any) => (
+                    {kundliResult.planets.map((p: KundliPlanet) => (
                       <tr key={p.planet} className="hover:bg-orange-50/50 transition-colors">
                         <td className="py-2.5 px-3 font-bold text-neutral-800">
                           {language === "hi" ? p.planetHindi || p.planet : p.planet}
@@ -330,7 +422,7 @@ export default function FreeKundliPage() {
                 {t("vimshottariDashaTitle")}
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-3">
-                {kundliResult.vimshottariDasha.map((d: any) => (
+                {kundliResult.vimshottariDasha.map((d: KundliDashaItem) => (
                   <div
                     key={d.planet}
                     className={`p-3 rounded-2xl border text-center transition-all ${

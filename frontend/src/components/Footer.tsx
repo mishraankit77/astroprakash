@@ -31,8 +31,8 @@ export const Footer: React.FC = () => {
   return (
     <footer className="w-full bg-[#171717] text-[#E7E5E4] border-t border-[#303030] pt-7 sm:pt-9 lg:pt-12 pb-5 sm:pb-7 lg:pb-8">
       <div className="max-w-[1440px] mx-auto px-[16px] sm:px-[32px] lg:px-[80px] space-y-5 sm:space-y-6 lg:space-y-7">
-        {/* 4 Stat Cards (#202020, border #303030) — 2 text lines only, no icon box */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+        {/* 4 Stat Cards (#202020, border #303030) — 2 text lines only, no icon box; hidden on mobile 375 */}
+        <div className="hidden sm:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
           {statCards.map((item) => (
             <div
               key={item.label}
@@ -142,7 +142,7 @@ export const Footer: React.FC = () => {
                   {language === "hi" ? "ज्योतिषी पोर्टल — जुड़ें" : "Astrologer Portal — Join"}
                 </Link>
               </li>
-              <li>
+              <li className="hidden lg:block">
                 <Link href="/chat-with-astrologer" className="hover:text-[#FFB25E] transition-colors">
                   {language === "hi" ? "पहली चैट FREE" : "First Chat FREE"}
                 </Link>
@@ -171,7 +171,7 @@ export const Footer: React.FC = () => {
                   {language === "hi" ? "पूजा बुक करें" : "Book a Pooja"}
                 </Link>
               </li>
-              <li>
+              <li className="hidden lg:block">
                 <Link href="/astromall" className="hover:text-[#FFB25E] transition-colors">
                   {language === "hi" ? "एस्ट्रोमॉल स्टोर" : "AstroMall Store"}
                 </Link>

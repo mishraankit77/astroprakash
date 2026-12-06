@@ -1,27 +1,61 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { Suspense, useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { AstrologerCard, AstrologerData } from "@/components/AstrologerCard";
 import { ConsultationModal } from "@/components/ConsultationModal";
 import { WalletModal } from "@/components/WalletModal";
 import { useLanguage } from "@/context/LanguageContext";
-import { Search, Filter, Sparkles, MessageSquare, Flame } from "lucide-react";
+import { getApiBaseUrl, siteConfig } from "@/config/siteConfig";
+import { Search, Flame } from "lucide-react";
 
-export default function ChatWithAstrologerPage() {
-  const { language, t } = useLanguage();
+function ChatWithAstrologerContent() {
+  const searchParams = useSearchParams();
+  const urlSearch = searchParams.get("search") ?? "";
+  const urlCategory = searchParams.get("category");
+
+  const { language } = useLanguage();
   const [astrologers, setAstrologers] = useState<AstrologerData[]>([]);
   const [loading, setLoading] = useState(true);
-  const [category, setCategory] = useState("all");
+  const [categoryOverride, setCategoryOverride] = useState<{
+    url: string | null;
+    value: string;
+  } | null>(null);
   const [onlineOnly, setOnlineOnly] = useState(false);
-  const [search, setSearch] = useState("");
+  const [searchOverride, setSearchOverride] = useState<{
+    url: string;
+    value: string;
+  } | null>(null);
   const [selectedAstro, setSelectedAstro] = useState<AstrologerData | null>(null);
   const [consultModalOpen, setConsultModalOpen] = useState(false);
   const [walletOpen, setWalletOpen] = useState(false);
-  const [walletBalance, setWalletBalance] = useState(100);
+  const [walletBalance, setWalletBalance] = useState<number>(
+    siteConfig.prices.sampleWalletBalance
+  );
+
+  const search =
+    searchOverride && searchOverride.url === urlSearch
+      ? searchOverride.value
+      : urlSearch;
+
+  const setSearch = (value: string) => {
+    setSearchOverride({ url: urlSearch, value });
+  };
+
+  const category =
+    categoryOverride && categoryOverride.url === urlCategory
+      ? categoryOverride.value
+      : urlCategory || "all";
+
+  const setCategory = (value: string) => {
+    setCategoryOverride({ url: urlCategory, value });
+  };
 
   useEffect(() => {
+    const controller = new AbortController();
+
     async function fetchAstrologers() {
       try {
         const queryParams = new URLSearchParams();
@@ -29,23 +63,30 @@ export default function ChatWithAstrologerPage() {
         if (onlineOnly) queryParams.append("onlineOnly", "true");
         if (search) queryParams.append("search", search);
 
-        const res = await fetch(`http://127.0.0.1:8000/api/astrologers?${queryParams.toString()}`);
+        const res = await fetch(
+          `${getApiBaseUrl()}/api/astrologers?${queryParams.toString()}`,
+          { signal: controller.signal }
+        );
         if (res.ok) {
           const data = await res.json();
-          setAstrologers(data.astrologers);
+          setAstrologers(Array.isArray(data?.astrologers) ? data.astrologers : []);
         }
       } catch (err) {
-        console.error("Failed to load astrologers:", err);
+        if ((err as Error).name !== "AbortError") {
+          console.error("Failed to load astrologers:", err);
+        }
       } finally {
         setLoading(false);
       }
     }
+
     fetchAstrologers();
+    return () => controller.abort();
   }, [category, onlineOnly, search]);
 
   const categories = ["all", "Vedic", "Tarot", "Numerology"];
 
-  const handleSelect = (astro: AstrologerData, type: "chat" | "call") => {
+  const handleSelect = (astro: AstrologerData) => {
     setSelectedAstro(astro);
     setConsultModalOpen(true);
   };
@@ -76,7 +117,7 @@ export default function ChatWithAstrologerPage() {
               {language === "hi" ? "आपके लिए विशेष उपहार" : "Offer for You"}
             </span>
             <span className="text-sm font-black text-white">
-              🎁 {language === "hi" ? "पहली चैट 100% FREE" : "First Chat FREE"}
+              {language === "hi" ? "पहली चैट 100% FREE" : "First Chat FREE"}
             </span>
           </div>
         </div>
@@ -88,6 +129,7 @@ export default function ChatWithAstrologerPage() {
             {categories.map((c) => (
               <button
                 key={c}
+                type="button"
                 onClick={() => setCategory(c)}
                 className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold capitalize transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                   category === c
@@ -106,6 +148,7 @@ export default function ChatWithAstrologerPage() {
             ))}
 
             <button
+              type="button"
               onClick={() => setOnlineOnly(!onlineOnly)}
               className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                 onlineOnly
@@ -141,8 +184,13 @@ export default function ChatWithAstrologerPage() {
           <div className="bg-white rounded-2xl p-12 text-center border border-orange-100 max-w-md mx-auto my-12">
             <p className="text-sm font-bold text-neutral-700">No astrologers found matching your filter.</p>
             <button
-              onClick={() => { setCategory("all"); setOnlineOnly(false); setSearch(""); }}
-              className="mt-4 px-4 py-2 bg-orange-500 text-white rounded-xl text-xs font-bold hover:bg-orange-600"
+              type="button"
+              onClick={() => {
+                setCategory("all");
+                setOnlineOnly(false);
+                setSearch("");
+              }}
+              className="mt-4 px-4 py-2 bg-orange-500 text-white rounded-xl text-xs font-bold hover:bg-orange-600 cursor-pointer"
             >
               Reset Filters
             </button>
@@ -172,5 +220,19 @@ export default function ChatWithAstrologerPage() {
 
       <Footer />
     </div>
+  );
+}
+
+export default function ChatWithAstrologerPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#FFFDF9] flex items-center justify-center text-sm font-semibold text-[#57534E]">
+          Loading astrologers...
+        </div>
+      }
+    >
+      <ChatWithAstrologerContent />
+    </Suspense>
   );
 }
