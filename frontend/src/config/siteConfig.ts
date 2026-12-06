@@ -53,6 +53,13 @@ export function getApiBaseUrl(): string {
   if (raw) {
     const clean = raw.replace(/\/+$/, "");
     if (/^https?:\/\//i.test(clean)) {
+      if (
+        process.env.NODE_ENV === "production" &&
+        /^http:\/\//i.test(clean) &&
+        !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(clean)
+      ) {
+        return clean.replace(/^http:\/\//i, "https://");
+      }
       return clean;
     }
     if (/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(clean)) {

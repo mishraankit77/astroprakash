@@ -25,7 +25,6 @@ import {
   RotateCcw,
   ShieldCheck,
   ArrowRight,
-  Search,
   AlertCircle,
   Bell,
   CheckCircle2,
@@ -185,7 +184,11 @@ export default function HomePage() {
       desc:
         language === "hi"
           ? `प्रत्येक ज्योतिषी परामर्श से पहले हमारी ${siteConfig.counts.verificationSteps} सत्यापन प्रक्रिया और ${siteConfig.counts.acceptanceRate} चयन मानदंड को पार करता है।`
-          : `Every astrologer passes our ${siteConfig.counts.verificationSteps} verification and ${siteConfig.counts.acceptanceRate} selection process before taking a single consultation.`,
+          : "Every astrologer passes a strict 1-of-50 selection and identity verification before taking a single consultation.",
+      compactDesc:
+        language === "hi"
+          ? `${siteConfig.counts.acceptanceRate} चयन और पहचान सत्यापन।`
+          : "Strict 1-of-50 selection and identity verification.",
     },
     {
       icon: RotateCcw,
@@ -194,6 +197,10 @@ export default function HomePage() {
         language === "hi"
           ? "यदि आप परामर्श से संतुष्ट नहीं हैं, तो शेष राशि तुरंत आपके वॉलेट में रिफंड की जाती है।"
           : "Not satisfied with your consultation? The unused balance is refunded to your wallet — no questions asked.",
+      compactDesc:
+        language === "hi"
+          ? "असंतुष्ट होने पर शेष राशि वॉलेट में वापस।"
+          : "Unused balance refunded to your wallet — no questions asked.",
     },
     {
       icon: Sparkles,
@@ -202,14 +209,22 @@ export default function HomePage() {
         language === "hi"
           ? "शास्त्रीय वैदिक गणना और आधुनिक AI के साथ कुंडली, दशा एवं गोचर की 24x7 त्वरित जानकारी।"
           : "Classical Vedic reasoning powered by modern AI and precise ephemeris data, available instantly, 24x7.",
+      compactDesc:
+        language === "hi"
+          ? "आधुनिक AI के साथ शास्त्रीय वैदिक गणना, 24x7।"
+          : "Classical Vedic reasoning with modern AI, available 24x7.",
     },
     {
       icon: ShieldCheck,
       title: language === "hi" ? "पूर्ण गोपनीयता व सुरक्षा" : "Total Privacy & Anonymity",
       desc:
         language === "hi"
-          ? "आपके जन्म विवरण और सभी बातचीत ट्रांजिट और स्टोरेज में एन्क्रिप्टेड रहते हैं तथा तीसरे पक्ष के साथ साझा नहीं किए जाते।"
-          : "All birth details, queries, and astrological charts are encrypted in transit and at rest and never shared with third parties.",
+          ? "आपके जन्म विवरण और बातचीत गोपनीय रहते हैं — ट्रांजिट और स्टोरेज में एन्क्रिप्टेड, तीसरे पक्ष के साथ साझा नहीं किए जाते।"
+          : "Your birth details and conversations stay private and confidential. Nothing is shared with third parties.",
+      compactDesc:
+        language === "hi"
+          ? "आपके विवरण और बातचीत निजी एवं गोपनीय रहते हैं।"
+          : "Your details and conversations stay private and confidential.",
     },
   ];
 
@@ -222,13 +237,23 @@ export default function HomePage() {
 
       <main className="flex-1 w-full">
         {/* Hero Section (#FFF8F0) */}
-        <section className="w-full bg-[#FFF8F0] border-b border-[#F1E8DE] py-7 sm:py-10 lg:py-14">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-3xl mx-auto flex flex-col items-center gap-3.5 sm:gap-5">
+        <section className="w-full bg-[#FFF8F0] py-[28px] sm:py-[40px] lg:py-[56px]">
+          <div className="max-w-[1440px] mx-auto px-[16px] sm:px-[32px] lg:px-[80px]">
+            <div className="text-center max-w-3xl mx-auto flex flex-col items-center gap-[14px] sm:gap-[18px] lg:gap-[22px]">
               {/* Trust Pill */}
-              <div className="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-white shadow-2xs text-[10px] sm:text-xs font-bold text-[#DD5300]">
+              <div className="inline-flex items-center justify-center gap-2 px-[14px] py-[7px] rounded-full bg-white text-[10px] sm:text-[11px] lg:text-[12px] leading-none font-bold text-[#DD5300]">
                 <span className="w-2 h-2 rounded-full bg-[#F86600] animate-pulse shrink-0" />
-                <span>
+                <span className="sm:hidden">
+                  {language === "hi"
+                    ? `${siteConfig.counts.verifiedAstrologers}+ ज्योतिषी ऑनलाइन • ${siteConfig.counts.rating}`
+                    : `${siteConfig.counts.verifiedAstrologers}+ Astrologers Live • ${siteConfig.counts.rating}`}
+                </span>
+                <span className="hidden sm:inline lg:hidden">
+                  {language === "hi"
+                    ? `${siteConfig.counts.verifiedAstrologers}+ प्रमाणित ज्योतिषी ऑनलाइन • ${siteConfig.counts.rating}`
+                    : `${siteConfig.counts.verifiedAstrologers}+ Verified Astrologers Live • ${siteConfig.counts.rating}`}
+                </span>
+                <span className="hidden lg:inline">
                   {language === "hi"
                     ? `${siteConfig.counts.verifiedAstrologers}+ प्रमाणित ज्योतिषी ऑनलाइन • ${siteConfig.counts.seekers} साधकों द्वारा ${siteConfig.counts.rating}`
                     : `${siteConfig.counts.verifiedAstrologers}+ Verified Astrologers Live • Rated ${siteConfig.counts.rating} by ${siteConfig.counts.seekers} Seekers`}
@@ -252,20 +277,29 @@ export default function HomePage() {
                 )}
               </h1>
 
-              {/* Subtitle */}
-              <p className="text-[13px] leading-[20px] sm:text-sm sm:leading-[22px] lg:text-base lg:leading-[26px] text-[#57534E] max-w-[760px] mx-auto">
+              {/* Responsive Subtitles matching Figma 5:226 / 5:30 / 2:55 */}
+              <p className="sm:hidden text-[13px] leading-[20px] text-[#57534E] max-w-[320px] mx-auto">
+                {language === "hi"
+                  ? "सत्यापित वैदिक ज्योतिषी, मुफ्त जन्म कुंडली और प्रकाश AI — हिंदी व अंग्रेजी, 24x7।"
+                  : "Verified Vedic astrologers, free Janam Kundli and Prakash AI — Hindi & English, 24x7."}
+              </p>
+              <p className="hidden sm:block lg:hidden text-[14px] leading-[22px] text-[#57534E] max-w-[560px] mx-auto">
+                {language === "hi"
+                  ? "सत्यापित वैदिक ज्योतिषियों से चैट या कॉल करें, मुफ्त जन्म कुंडली बनाएं और प्रकाश AI से पूछें — हिंदी और अंग्रेजी में 24x7।"
+                  : "Chat or call verified Vedic astrologers, get your free Janam Kundli and ask Prakash AI — in Hindi and English, 24x7."}
+              </p>
+              <p className="hidden lg:block text-[16px] leading-[26px] text-[#57534E] max-w-[760px] mx-auto">
                 {language === "hi"
                   ? "प्रमाणित वैदिक ज्योतिषियों से चैट या कॉल करें, मुफ्त जन्म कुंडली बनाएं, कुंडली मिलान करें और प्रकाश AI से पूछें — करियर, विवाह, स्वास्थ्य और धन के लिए हिंदी व अंग्रेजी में 24x7 मार्गदर्शन।"
                   : "Chat or call verified Vedic astrologers, get your free Janam Kundli, match Kundlis and ask Prakash AI — guidance for career, marriage, health and wealth, in Hindi and English, 24x7."}
               </p>
 
-              {/* Search Box */}
+              {/* Search Box (no leading <Search> icon inside input) */}
               <form
                 onSubmit={handleSearchSubmit}
-                className="w-full max-w-[640px] mx-auto"
+                className="w-full max-w-[343px] sm:max-w-none md:w-[560px] lg:w-[640px] mx-auto"
               >
-                <div className="flex items-center gap-2 h-12 sm:h-[52px] lg:h-[56px] bg-white rounded-full shadow-[0_4px_8px_rgba(26,13,0,0.08)] pl-4 sm:pl-5 pr-1.5 sm:pr-2 border border-[#F1E8DE] focus-within:border-[#F86600] transition-colors">
-                  <Search className="w-4 h-4 text-[#78716C] shrink-0" />
+                <div className="flex items-center gap-[8px] sm:gap-[10px] h-[48px] md:h-[50px] lg:h-[56px] bg-white rounded-full shadow-[0_4px_8px_rgba(26,13,0,0.08)] pl-[16px] sm:pl-[18px] lg:pl-[20px] pr-[6px] sm:pr-[7px] lg:pr-[8px] py-[6px] sm:py-[7px] lg:py-[8px] focus-within:ring-2 focus-within:ring-[#F86600]/40 transition-shadow">
                   <input
                     type="text"
                     value={searchQuery}
@@ -276,70 +310,66 @@ export default function HomePage() {
                         : "Search astrologer, Kundli, problem..."
                     }
                     aria-label="Search astrologer, Kundli, problem"
-                    className="w-full text-xs sm:text-sm text-[#171717] placeholder-[#78716C] bg-transparent focus:outline-none min-w-0"
+                    className="w-full text-[12px] sm:text-[13px] lg:text-[14px] text-[#171717] placeholder-[#78716C] bg-transparent focus:outline-none min-w-0"
                   />
                   <button
                     type="submit"
-                    className="bg-[#F86600] hover:bg-[#EF5900] text-white font-bold text-xs sm:text-sm px-5 py-2.5 sm:py-3 rounded-full transition-colors shrink-0 cursor-pointer"
+                    className="bg-[#F86600] hover:bg-[#EF5900] text-white font-bold text-[12px] sm:text-[13px] lg:text-[14px] px-[22px] py-[12px] leading-none rounded-full transition-colors shrink-0 cursor-pointer"
                   >
                     {language === "hi" ? "परामर्श" : "Consult"}
                   </button>
                 </div>
               </form>
 
-              {/* Hero CTAs: full-width stacked on 375px mobile */}
-              <div className="w-full sm:w-auto flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-2.5 sm:gap-3 pt-1">
+              {/* Hero CTAs: Mobile stacked full-width; Tablet primary 420px row 1 + 2 secondary row 2; Desktop 1 row */}
+              <div className="w-full sm:w-auto flex flex-col items-center gap-[9px] sm:gap-[10px] lg:flex-row lg:gap-[12px]">
                 <Link
                   href="/chat-with-astrologer"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-[22px] py-[12px] rounded-full bg-[#F86600] hover:bg-[#EF5900] text-white font-bold text-[13px] sm:text-sm transition-colors"
+                  className="w-full md:w-[420px] lg:w-auto inline-flex items-center justify-center px-[22px] py-[12px] rounded-full bg-[#F86600] hover:bg-[#EF5900] text-white font-bold text-[13px] lg:text-[14px] leading-none transition-colors whitespace-nowrap"
                 >
-                  <span>
-                    {language === "hi"
-                      ? "ज्योतिषी से चैट करें (पहली चैट FREE)"
-                      : "Chat with Astrologer (FREE 1st Chat)"}
-                  </span>
+                  {language === "hi"
+                    ? "ज्योतिषी से चैट करें (पहली चैट FREE)"
+                    : "Chat with Astrologer (FREE 1st Chat)"}
                 </Link>
 
-                <Link
-                  href="/ai-astrologer"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-[22px] py-[12px] rounded-full bg-white hover:bg-[#FFF3E6] border-[1.5px] border-[#F86600] text-[#F86600] font-bold text-[13px] sm:text-sm transition-colors"
-                >
-                  <span>
+                <div className="w-full sm:w-auto flex flex-col sm:flex-row items-center gap-[9px] sm:gap-[10px] lg:gap-[12px]">
+                  <Link
+                    href="/ai-astrologer"
+                    className="w-full sm:w-auto inline-flex items-center justify-center px-[22px] py-[12px] rounded-full bg-white hover:bg-[#FFF3E6] border-[1.5px] border-[#F86600] text-[#F86600] font-bold text-[13px] lg:text-[14px] leading-none transition-colors whitespace-nowrap"
+                  >
                     {language === "hi" ? "प्रकाश AI से पूछें (24x7)" : "Ask Prakash AI Instant"}
-                  </span>
-                </Link>
+                  </Link>
 
-                <Link
-                  href="/free-kundli"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-[22px] py-[12px] rounded-full bg-white hover:bg-neutral-50 border-[1.5px] border-[#E7E5E4] text-[#171717] font-bold text-[13px] sm:text-sm transition-colors"
-                >
-                  <span>
+                  <Link
+                    href="/free-kundli"
+                    className="w-full sm:w-auto inline-flex items-center justify-center px-[22px] py-[12px] rounded-full bg-white hover:bg-neutral-50 border-[1.5px] border-[#E7E5E4] text-[#171717] font-bold text-[13px] lg:text-[14px] leading-none transition-colors whitespace-nowrap"
+                  >
                     {language === "hi" ? "मुफ्त जन्म कुंडली बनाएं" : "Free Janam Kundli"}
-                  </span>
-                </Link>
+                  </Link>
+                </div>
               </div>
             </div>
 
             {/* 8 Service Tiles inside Hero */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 sm:gap-3.5 lg:gap-3 mt-6 sm:mt-8">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-[11px] sm:gap-3.5 lg:gap-4 mt-5 sm:mt-6 lg:mt-8">
               {categories.map((c) => {
                 const Icon = c.icon;
                 return (
                   <Link
                     key={c.href + c.name}
                     href={c.href}
-                    className="bg-white rounded-[14px] sm:rounded-[16px] shadow-[0_4px_8px_rgba(26,13,0,0.08)] hover:shadow-[0_6px_16px_rgba(248,102,0,0.14)] border border-transparent hover:border-[#F86600]/30 p-2.5 sm:px-2.5 sm:py-3.5 flex flex-row sm:flex-col items-center sm:justify-start gap-2.5 sm:gap-2 text-left sm:text-center transition-all group min-w-0"
+                    className="bg-white h-[64px] sm:h-[124px] lg:h-[132px] rounded-[14px] sm:rounded-[16px] shadow-[0_4px_8px_rgba(26,13,0,0.08)] hover:shadow-[0_6px_16px_rgba(248,102,0,0.14)] border border-transparent hover:border-[#F86600]/30 p-[10px] sm:px-[8px] sm:py-[14px] lg:px-[10px] lg:py-[14px] flex flex-row sm:flex-col items-center sm:justify-start gap-[9px] sm:gap-[7px] lg:gap-[8px] text-left sm:text-center transition-all group min-w-0"
                   >
                     <div
-                      className={`w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-[10px] sm:rounded-[12px] lg:rounded-[14px] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform ${c.iconBg} ${c.iconColor}`}
+                      className={`w-[38px] h-[38px] sm:w-[44px] sm:h-[44px] lg:w-[48px] lg:h-[48px] rounded-[10px] sm:rounded-[12px] lg:rounded-[14px] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform ${c.iconBg} ${c.iconColor}`}
                     >
-                      <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
+                      <Icon className="w-[24px] h-[24px] lg:w-[26px] lg:h-[26px]" />
                     </div>
-                    <div className="flex flex-col min-w-0">
-                      <span className="text-[10px] sm:text-[11px] lg:text-xs font-bold text-[#171717] group-hover:text-[#F86600] leading-tight transition-colors">
+                    <div className="flex flex-col gap-[2px] min-w-0">
+                      <span className="text-[10px] leading-[13px] sm:text-[11px] sm:leading-[14px] lg:text-[12px] lg:leading-[15px] font-bold text-[#171717] group-hover:text-[#F86600] transition-colors">
                         {c.name}
                       </span>
-                      <span className="text-[8px] sm:text-[9px] lg:text-[10px] font-semibold text-[#F86600] mt-0.5">
+                      <span className="text-[8px] sm:text-[9px] lg:text-[10px] font-semibold text-[#F86600] leading-none">
                         {c.desc}
                       </span>
                     </div>
@@ -351,19 +381,19 @@ export default function HomePage() {
         </section>
 
         {/* Top Astrologers Section (UI-01 Fix) */}
-        <section className="w-full bg-white py-10 sm:py-12 lg:py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <section className="w-full bg-white py-[32px] sm:py-[44px] lg:py-[64px]">
+          <div className="max-w-[1440px] mx-auto px-[16px] sm:px-[32px] lg:px-[80px] space-y-5">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
               <div className="space-y-1.5">
-                <p className="text-[10px] sm:text-[11px] lg:text-xs font-bold text-[#F86600] uppercase tracking-[1.6px]">
+                <p className="text-[10px] sm:text-[11px] lg:text-[12px] font-bold text-[#F86600] uppercase tracking-[1.4px] sm:tracking-[1.6px] lg:tracking-[1.8px]">
                   {language === "hi" ? "अभी ऑनलाइन उपलब्ध" : "AVAILABLE ONLINE RIGHT NOW"}
                 </p>
-                <h2 className="text-[22px] sm:text-[26px] lg:text-[34px] font-extrabold text-[#171717] leading-tight">
+                <h2 className="text-[22px] leading-[27px] sm:text-[26px] sm:leading-normal lg:text-[34px] font-extrabold text-[#171717]">
                   {language === "hi"
                     ? "भारत के शीर्ष वैदिक विद्वानों से परामर्श लें"
                     : "Consult India's Top Astrologers"}
                 </h2>
-                <p className="text-xs sm:text-sm lg:text-[15px] text-[#57534E]">
+                <p className="hidden lg:block text-[15px] text-[#57534E]">
                   {language === "hi"
                     ? "चयनित, सत्यापित वैदिक विशेषज्ञ — तुरंत चैट या कॉल करें, पहली चैट निःशुल्क।"
                     : "Hand-picked, verified Vedic experts — chat or call instantly, first chat free."}
@@ -372,7 +402,7 @@ export default function HomePage() {
 
               <Link
                 href="/chat-with-astrologer"
-                className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-bold text-[#F86600] hover:bg-[#FFF8F0] bg-white px-4 py-2.5 rounded-full border-[1.5px] border-[#F86600] self-start sm:self-auto transition-colors shrink-0"
+                className="hidden lg:inline-flex items-center gap-1.5 text-[13px] font-bold text-[#F86600] hover:bg-[#FFF8F0] bg-white px-[18px] py-[10px] rounded-full border-[1.5px] border-[#F86600] transition-colors shrink-0"
               >
                 <span>
                   {language === "hi"
@@ -383,12 +413,12 @@ export default function HomePage() {
               </Link>
             </div>
 
-            {/* Loading State (Figma 5:404) */}
+            {/* Loading State (Figma 5:404 — bg-[#FFF8F0], no border wrapper, visible Retry button) */}
             {fetchStatus === "loading" && (
               <div
                 role="status"
                 aria-live="polite"
-                className="bg-[#FFF8F0] border border-[#F1E8DE] rounded-[24px] px-5 sm:px-10 py-10 sm:py-14 flex flex-col items-center justify-center gap-5 text-center"
+                className="bg-[#FFF8F0] px-5 sm:px-[60px] lg:px-[120px] py-[40px] sm:py-[56px] flex flex-col items-center justify-center gap-[22px] text-center"
               >
                 <Logo size="xl" showText={false} asLink={false} />
 
@@ -397,15 +427,15 @@ export default function HomePage() {
                   <span className="text-[#F86600]">Prakash</span>
                 </div>
 
-                <p className="text-sm sm:text-[15px] font-semibold text-[#57534E] max-w-[440px]">
+                <p className="text-sm sm:text-[15px] leading-[22px] font-semibold text-[#57534E] max-w-[440px]">
                   {language === "hi"
                     ? "एस्ट्रोप्रकाश शुरू हो रहा है — इसमें कुछ सेकंड लग सकते हैं..."
                     : "Waking up AstroPrakash — this can take a few seconds..."}
                 </p>
 
-                <div className="w-full max-w-[440px] flex flex-col gap-3">
+                <div className="w-full max-w-[440px] flex flex-col gap-[12px]">
                   <div className="h-[46px] w-full rounded-full bg-[#F1E8DE] animate-pulse" />
-                  <div className="grid grid-cols-3 gap-3 w-full">
+                  <div className="grid grid-cols-3 gap-[12px] w-full">
                     <div className="h-[92px] rounded-[16px] bg-[#F6EFE5] animate-pulse" />
                     <div className="h-[92px] rounded-[16px] bg-[#F6EFE5] animate-pulse" />
                     <div className="h-[92px] rounded-[16px] bg-[#F6EFE5] animate-pulse" />
@@ -414,14 +444,20 @@ export default function HomePage() {
                 </div>
 
                 {slowWait && (
-                  <button
-                    type="button"
-                    onClick={handleRetry}
-                    className="inline-flex items-center justify-center px-[22px] py-[12px] rounded-full bg-[#F86600] hover:bg-[#EF5900] text-white text-sm font-bold transition-colors cursor-pointer"
-                  >
-                    {language === "hi" ? "पुनः प्रयास करें" : "Retry"}
-                  </button>
+                  <p className="text-xs font-medium text-[#78716C]">
+                    {language === "hi"
+                      ? "प्रतिक्रिया में सामान्य से अधिक समय लग रहा है — आप पुनः प्रयास कर सकते हैं।"
+                      : "Taking longer than usual — tap Retry to reconnect."}
+                  </p>
                 )}
+
+                <button
+                  type="button"
+                  onClick={handleRetry}
+                  className="inline-flex items-center justify-center px-[22px] py-[12px] rounded-full bg-[#F86600] hover:bg-[#EF5900] text-white text-[14px] leading-none font-bold transition-colors cursor-pointer"
+                >
+                  {language === "hi" ? "पुनः प्रयास करें" : "Retry"}
+                </button>
               </div>
             )}
 
@@ -445,13 +481,13 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={handleRetry}
-                    className="px-[22px] py-[12px] rounded-full bg-[#F86600] hover:bg-[#EF5900] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+                    className="px-[22px] py-[12px] rounded-full bg-[#F86600] hover:bg-[#EF5900] text-white text-xs sm:text-sm leading-none font-bold transition-colors cursor-pointer"
                   >
                     {language === "hi" ? "पुनः प्रयास करें" : "Retry"}
                   </button>
                   <Link
                     href="/ai-astrologer"
-                    className="px-[22px] py-[12px] rounded-full bg-white border-[1.5px] border-[#F86600] text-[#F86600] hover:bg-[#FFF3E6] text-xs sm:text-sm font-bold transition-colors"
+                    className="px-[22px] py-[12px] rounded-full bg-white border-[1.5px] border-[#F86600] text-[#F86600] hover:bg-[#FFF3E6] text-xs sm:text-sm leading-none font-bold transition-colors"
                   >
                     {language === "hi" ? "प्रकाश AI आज़माएं" : "Try Prakash AI"}
                   </Link>
@@ -479,7 +515,7 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() => setNotifyRequested(true)}
-                    className="inline-flex items-center gap-1.5 px-[22px] py-[12px] rounded-full bg-[#F86600] hover:bg-[#EF5900] text-white text-[13px] font-bold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-[22px] py-[12px] rounded-full bg-[#F86600] hover:bg-[#EF5900] text-white text-[13px] leading-none font-bold transition-colors cursor-pointer"
                   >
                     {notifyRequested ? (
                       <>
@@ -492,7 +528,7 @@ export default function HomePage() {
                   </button>
                   <Link
                     href="/ai-astrologer"
-                    className="inline-flex items-center px-[22px] py-[12px] rounded-full bg-white border-[1.5px] border-[#F86600] text-[#F86600] text-[13px] font-bold transition-colors"
+                    className="inline-flex items-center px-[22px] py-[12px] rounded-full bg-white border-[1.5px] border-[#F86600] text-[#F86600] text-[13px] leading-none font-bold transition-colors"
                   >
                     {language === "hi" ? "प्रकाश AI पूछें" : "Ask Prakash AI"}
                   </Link>
@@ -515,84 +551,79 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Prakash AI Highlight Banner (FIX-08) */}
-        <section className="w-full bg-white py-2 sm:py-4">
-          <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div className="bg-gradient-to-r from-[#F86600] to-[#DD5300] text-white px-5 py-7 sm:p-8 lg:px-12 lg:py-11 sm:rounded-[24px] shadow-[0_12px_28px_rgba(248,102,0,0.18)]">
-              <div className="max-w-3xl space-y-4">
-                <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/20 text-[10px] sm:text-[11px] font-bold text-white uppercase tracking-wider">
-                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                  <span>
-                    {language === "hi" ? "अत्याधुनिक वैदिक AI तकनीक" : "NEXT-GEN ASTROLOGICAL AI"}
-                  </span>
-                </div>
+        {/* Prakash AI Highlight Banner */}
+        <section className="w-full bg-white py-[4px] lg:py-[8px]">
+          <div className="max-w-[1440px] mx-auto px-0 sm:px-[32px] lg:px-[80px]">
+            <div className="bg-gradient-to-r from-[#F86600] to-[#DD5300] text-white px-[20px] py-[24px] sm:p-[32px] lg:px-[48px] lg:py-[44px] sm:rounded-[24px] flex flex-col items-start gap-[12px] sm:gap-[14px] lg:gap-[16px]">
+              <div className="inline-flex items-center px-[14px] py-[7px] rounded-full bg-[rgba(255,255,255,0.22)] text-[9px] sm:text-[10px] lg:text-[11px] leading-none font-bold text-white uppercase">
+                {language === "hi" ? "अत्याधुनिक वैदिक AI तकनीक" : "NEXT-GEN ASTROLOGICAL AI"}
+              </div>
 
-                <h2 className="text-xl sm:text-2xl lg:text-[32px] font-extrabold leading-snug lg:leading-[40px] break-words">
+              <h2 className="text-[20px] leading-[26px] sm:text-[24px] sm:leading-[30px] lg:text-[32px] lg:leading-[40px] font-extrabold max-w-[780px] break-words">
+                {language === "hi"
+                  ? "प्रकाश AI: शास्त्रीय वैदिक गणना एवं तत्काल समाधान"
+                  : "Prakash AI: Classical Vedic Reasoning for Immediate Clarity"}
+              </h2>
+
+              <p className="hidden lg:block text-[15px] leading-[24px] text-[#FFF3E6] font-normal max-w-[720px] break-words">
+                {language === "hi"
+                  ? "शास्त्रीय वैदिक ग्रंथों एवं पंचांग गणना पर प्रशिक्षित, प्रकाश AI आपकी जन्म कुंडली का तुरंत विश्लेषण करता है — विवाह समय, करियर, स्वास्थ्य और धन — और हिंदी व अंग्रेजी में दिन-रात कुछ ही सेकंड में उत्तर देता है।"
+                  : "Trained on classical Vedic texts and ephemeris data, Prakash AI reads your chart instantly — marriage timing, career moves, health and wealth — and answers in seconds, day or night, in Hindi and English."}
+              </p>
+
+              <div className="w-full sm:w-auto flex flex-col sm:flex-row sm:flex-wrap gap-[10px] lg:gap-[12px]">
+                <Link
+                  href="/ai-astrologer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center px-[22px] py-[12px] rounded-full bg-white hover:bg-[#FFF8F0] text-[#DD5300] font-bold text-[13px] lg:text-[14px] leading-none transition-colors"
+                >
                   {language === "hi"
-                    ? "प्रकाश AI: शास्त्रीय वैदिक गणना एवं तत्काल समाधान"
-                    : "Prakash AI: Classical Vedic Reasoning for Immediate Clarity"}
-                </h2>
+                    ? "प्रकाश AI से अभी पूछें (24x7)"
+                    : "Ask Prakash AI Now (24x7)"}
+                </Link>
 
-                <p className="text-xs sm:text-sm lg:text-[15px] text-[#FFF3E6] leading-relaxed font-normal break-words">
-                  {language === "hi"
-                    ? "प्रामाणिक वैदिक ग्रंथों पर प्रशिक्षित • सामान्य राशिफल जैसा सतही ज्ञान नहीं। वृहत् पराशर होरा शास्त्र, जैमिनी सूत्र एवं पंचांग गणना पर आधारित — विवाह, करियर, स्वास्थ्य और धन पर 24x7 हिंदी व अंग्रेजी में सटीक उत्तर।"
-                    : "Trained on authentic Vedic texts • No generic sun-sign fluff. Grounded in Brihat Parashara Hora Shastra, Jaimini Sutras, and ephemeris data, Prakash AI reads your chart instantly — marriage timing, career moves, health and wealth — and answers in seconds, day or night, in Hindi and English."}
-                </p>
-
-                <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2.5 sm:gap-3 pt-1">
-                  <Link
-                    href="/ai-astrologer"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-[22px] py-[12px] rounded-full bg-white hover:bg-[#FFF8F0] text-[#DD5300] font-bold text-[13px] sm:text-sm transition-colors"
-                  >
-                    <span>
-                      {language === "hi"
-                        ? "प्रकाश AI से अभी पूछें (24x7)"
-                        : "Ask Prakash AI Now (24x7)"}
-                    </span>
-                    <ArrowRight className="w-4 h-4 shrink-0" />
-                  </Link>
-
-                  <Link
-                    href="/free-kundli"
-                    className="w-full sm:w-auto inline-flex items-center justify-center px-[22px] py-[12px] rounded-full bg-[#B34700] hover:bg-[#963B00] text-white font-bold text-[13px] sm:text-sm transition-colors"
-                  >
-                    {language === "hi" ? "मुफ्त कुंडली बनाएं" : "Generate Free Kundli"}
-                  </Link>
-                </div>
+                <Link
+                  href="/free-kundli"
+                  className="w-full sm:w-auto inline-flex items-center justify-center px-[22px] py-[12px] rounded-full bg-[#B34700] hover:bg-[#963B00] text-white font-bold text-[13px] lg:text-[14px] leading-none transition-colors"
+                >
+                  {language === "hi" ? "मुफ्त कुंडली बनाएं" : "Generate Free Kundli"}
+                </Link>
               </div>
             </div>
           </div>
         </section>
 
         {/* Trust Section (Our Sacred Commitment) */}
-        <section className="w-full bg-[#FFF8F0] py-10 sm:py-12 lg:py-14 mt-6">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <section className="w-full bg-[#FFF8F0] pt-[32px] pb-[28px] sm:pt-[44px] sm:pb-[40px] lg:pt-[64px] lg:pb-[56px]">
+          <div className="max-w-[1440px] mx-auto px-[16px] sm:px-[32px] lg:px-[80px] space-y-4 sm:space-y-5">
             <div className="text-center max-w-2xl mx-auto space-y-1.5">
-              <p className="text-[10px] sm:text-[11px] lg:text-xs font-bold text-[#F86600] uppercase tracking-[1.8px]">
+              <p className="text-[10px] sm:text-[11px] lg:text-[12px] font-bold text-[#F86600] uppercase tracking-[1.4px] sm:tracking-[1.6px] lg:tracking-[1.8px]">
                 {language === "hi" ? "हमारा पावन संकल्प" : "OUR SACRED COMMITMENT"}
               </p>
-              <h2 className="text-[21px] sm:text-[26px] lg:text-[34px] font-extrabold text-[#171717]">
+              <h2 className="text-[21px] leading-[26px] sm:text-[26px] sm:leading-normal lg:text-[34px] font-extrabold text-[#171717]">
                 {language === "hi"
                   ? "लाखों साधक एस्ट्रोप्रकाश पर क्यों विश्वास करते हैं?"
                   : `Why ${siteConfig.counts.trustHeadingAudience} Trust AstroPrakash`}
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
               {trustCards.map((card) => {
                 const Icon = card.icon;
                 return (
                   <div
                     key={card.title}
-                    className="bg-white rounded-[16px] sm:rounded-[20px] p-5 shadow-[0_4px_8px_rgba(26,13,0,0.08)] flex flex-col gap-2.5"
+                    className="bg-white rounded-[16px] sm:rounded-[20px] p-[16px] sm:px-[18px] sm:py-[20px] lg:px-[20px] lg:py-[22px] shadow-[0_4px_8px_rgba(26,13,0,0.08)] flex flex-col gap-[6px] sm:gap-[8px] lg:gap-[10px]"
                   >
-                    <div className="w-11 h-11 rounded-[12px] bg-[#FEE9D5] text-[#F86600] flex items-center justify-center shrink-0">
+                    <div className="hidden lg:flex w-[44px] h-[44px] rounded-[12px] bg-[#FEE9D5] text-[#F86600] items-center justify-center shrink-0">
                       <Icon className="w-5 h-5" />
                     </div>
-                    <h3 className="text-sm sm:text-base font-bold text-[#171717] leading-snug">
+                    <h3 className="text-[14px] sm:text-[15px] lg:text-[16px] lg:leading-[21px] font-bold text-[#171717]">
                       {card.title}
                     </h3>
-                    <p className="text-[11px] sm:text-[13px] text-[#57534E] leading-relaxed">
+                    <p className="lg:hidden text-[11px] sm:text-[12px] leading-[16px] sm:leading-[18px] text-[#57534E]">
+                      {card.compactDesc}
+                    </p>
+                    <p className="hidden lg:block text-[13px] leading-[20px] text-[#57534E]">
                       {card.desc}
                     </p>
                   </div>
@@ -600,44 +631,51 @@ export default function HomePage() {
               })}
             </div>
 
-            <p className="text-[10px] sm:text-[11px] font-medium text-[#78716C] text-center">
+            <p className="text-[9px] sm:text-[10px] lg:text-[11px] font-medium text-[#a8a29e] text-center">
               {language === "hi"
-                ? "[OWNER-CONFIRM — placeholder] दावों का विवरण स्वामी की पुष्टि के अधीन है (UI-05)।"
-                : "[OWNER-CONFIRM — placeholder] Claims copy pending owner confirmation (UI-05)."}
+                ? "Claims copy — pending owner confirmation (UI-05)"
+                : "Claims copy — pending owner confirmation (UI-05)"}
             </p>
           </div>
         </section>
 
         {/* Full-Width Pricing & Wallet Strip (UI-04 Fix) */}
-        <section className="w-full bg-[#171717] border-b border-[#303030]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
+        <section className="w-full bg-[#171717]">
+          <div className="max-w-[1440px] mx-auto px-[16px] sm:px-[32px] lg:px-[80px] py-[18px] sm:py-[20px] lg:py-[22px] flex flex-col lg:grid lg:grid-cols-3 gap-[8px] sm:gap-[10px] lg:gap-8">
             <div className="space-y-1">
-              <h3 className="text-sm sm:text-[15px] font-bold text-[#FFB25E]">
-                {language === "hi" ? "पहली चैट FREE" : "First Chat FREE"}
-              </h3>
-              <p className="text-xs text-[#E7E5E4] leading-relaxed">
+              <p className="lg:hidden text-[13px] sm:text-[14px] font-bold text-[#FFB25E] leading-[17px] sm:leading-normal">
                 {language === "hi"
-                  ? `${siteConfig.prices.freeChatMinutes} मिनट तक निःशुल्क, वॉलेट की आवश्यकता नहीं`
-                  : `Up to ${siteConfig.prices.freeChatMinutes} minutes, no wallet needed`}
+                  ? `पहली चैट FREE — ${siteConfig.prices.freeChatMinutes} मिनट तक, वॉलेट की आवश्यकता नहीं`
+                  : `First Chat FREE — up to ${siteConfig.prices.freeChatMinutes} minutes, no wallet needed`}
               </p>
+              <div className="hidden lg:block space-y-1">
+                <h3 className="text-[15px] font-bold text-[#FFB25E]">
+                  {language === "hi" ? "पहली चैट FREE" : "First Chat FREE"}
+                </h3>
+                <p className="text-[12px] text-[#E7E5E4] leading-[17px]">
+                  {language === "hi"
+                    ? `${siteConfig.prices.freeChatMinutes} मिनट तक निःशुल्क, वॉलेट की आवश्यकता नहीं`
+                    : `Up to ${siteConfig.prices.freeChatMinutes} minutes, no wallet needed`}
+                </p>
+              </div>
             </div>
 
-            <div className="space-y-1">
-              <h3 className="text-sm sm:text-[15px] font-bold text-[#FFB25E]">
+            <div className="space-y-0.5 lg:space-y-1">
+              <h3 className="text-[13px] sm:text-[14px] lg:text-[15px] font-bold text-[#FFB25E]">
                 {language === "hi" ? "सरल एवं स्पष्ट शुल्क" : "Simple pricing"}
               </h3>
-              <p className="text-xs text-[#E7E5E4] leading-relaxed">
+              <p className="text-[11px] sm:text-[12px] text-[#E7E5E4] leading-[15px] sm:leading-[17px]">
                 {language === "hi"
                   ? `चैट ${siteConfig.prices.chatPerMin}/मिनट से • कॉल ${siteConfig.prices.callPerMin}/मिनट से`
                   : `Chat from ${siteConfig.prices.chatPerMin}/min • Call from ${siteConfig.prices.callPerMin}/min`}
               </p>
             </div>
 
-            <div className="space-y-1">
-              <h3 className="text-sm sm:text-[15px] font-bold text-[#FFB25E]">
+            <div className="space-y-0.5 lg:space-y-1">
+              <h3 className="text-[13px] sm:text-[14px] lg:text-[15px] font-bold text-[#FFB25E]">
                 {language === "hi" ? "वॉलेट, सरल शब्दों में" : "Wallet, explained"}
               </h3>
-              <p className="text-xs text-[#E7E5E4] leading-relaxed">
+              <p className="text-[11px] sm:text-[12px] text-[#E7E5E4] leading-[15px] sm:leading-[17px]">
                 {language === "hi"
                   ? "एक बार राशि जोड़ें — असंतोषजनक परामर्श पर शेष राशि वॉलेट में वापस"
                   : "Add money once — unused balance is refunded to your wallet if a consultation is unsatisfactory"}

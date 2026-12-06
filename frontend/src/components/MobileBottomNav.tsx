@@ -21,15 +21,11 @@ export const MobileBottomNav: React.FC = () => {
       name: language === "hi" ? "चैट" : "Chat",
       href: "/chat-with-astrologer",
       icon: MessageCircle,
-      badge: "FREE",
-      badgeColor: "bg-[#16A34A]",
     },
     {
       name: language === "hi" ? "कॉल" : "Call",
       href: "/talk-to-astrologer",
       icon: Phone,
-      badge: "Live",
-      badgeColor: "bg-[#DC2626]",
     },
     {
       name: "Prakash AI",
@@ -52,9 +48,9 @@ export const MobileBottomNav: React.FC = () => {
   return (
     <nav
       aria-label="Mobile bottom navigation"
-      className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#F1E8DE] shadow-[0_-4px_20px_rgba(26,13,0,0.06)] md:hidden px-2 py-1.5"
+      className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#F1E8DE] shadow-[0_-4px_20px_rgba(26,13,0,0.06)] md:hidden px-2 pt-2 pb-2.5"
     >
-      <div className="flex items-center justify-around max-w-md mx-auto">
+      <div className="flex items-center justify-between max-w-md mx-auto">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = pathname === item.href;
@@ -65,20 +61,17 @@ export const MobileBottomNav: React.FC = () => {
                 key={item.href}
                 href={item.href}
                 aria-label={item.name}
-                className="relative -top-3 flex flex-col items-center group shrink-0"
+                className="relative -top-2 flex items-center justify-center shrink-0"
               >
                 <div
-                  className={`w-13 h-13 rounded-full flex items-center justify-center shadow-[0_4px_12px_rgba(248,102,0,0.35)] transition-transform active:scale-95 ${
+                  className={`w-14 h-14 rounded-full flex items-center justify-center shadow-[0_4px_8px_rgba(26,13,0,0.12)] transition-transform active:scale-95 ${
                     isActive
                       ? "bg-gradient-to-r from-[#F86600] to-[#EF5900] text-white ring-2 ring-white"
                       : "bg-gradient-to-r from-[#FF8A00] to-[#F86600] text-white"
                   }`}
                 >
-                  <Icon className="w-6 h-6 text-white" />
+                  <Icon className="w-[26px] h-[26px] text-white" />
                 </div>
-                <span className="text-[9px] font-bold text-[#F86600] mt-0.5">
-                  {item.name}
-                </span>
               </Link>
             );
           }
@@ -87,28 +80,19 @@ export const MobileBottomNav: React.FC = () => {
             <Link
               key={item.href}
               href={item.href}
-              className={`relative flex flex-col items-center py-1 px-2 rounded-xl transition-colors ${
+              className={`flex flex-col items-center gap-1 py-0.5 px-1.5 rounded-xl transition-colors ${
                 isActive
                   ? "text-[#F86600] font-bold"
                   : "text-[#57534E] hover:text-[#F86600]"
               }`}
             >
-              <div className="relative">
-                <Icon
-                  className={`w-5 h-5 ${
-                    isActive ? "text-[#F86600]" : "text-[#57534E]"
-                  }`}
-                />
-                {item.badge && (
-                  <span
-                    className={`absolute -top-1.5 -right-3 text-[8px] font-bold text-white px-1 py-0.2 rounded-full leading-tight ${item.badgeColor}`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
-              </div>
+              <Icon
+                className={`w-[22px] h-[22px] ${
+                  isActive ? "text-[#F86600]" : "text-[#57534E]"
+                }`}
+              />
               <span
-                className={`text-[9px] mt-1 ${
+                className={`text-[9px] leading-none ${
                   isActive ? "font-bold text-[#F86600]" : "font-semibold"
                 }`}
               >

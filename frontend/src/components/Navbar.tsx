@@ -172,12 +172,13 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const displayedBalance = currentUser?.walletBalance ?? walletBalance;
 
+  // Announcement + Main Header updated to Figma 1440 / 768 / 375
   return (
     <>
       <header className="sticky top-0 z-40 w-full bg-white border-b border-orange-100 shadow-[0_2px_15px_-3px_rgba(248,102,0,0.08)]">
         {/* Full-bleed Announcement Bar */}
         <div className="hidden sm:block w-full bg-gradient-to-r from-[#F86600] to-[#FF8A00] text-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex items-center justify-between gap-3 text-[11px] font-semibold">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-[24px] lg:px-[80px] py-[7px] sm:py-[8px] flex items-center justify-between gap-3 text-[11px] font-semibold">
             {/* Tablet compact ticker */}
             <div className="flex lg:hidden items-center gap-2 min-w-0">
               <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse shrink-0" />
@@ -195,7 +196,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             {/* Center Offer Pill */}
-            <div className="bg-white text-[#DD5300] font-bold px-3.5 py-1 rounded-full text-[11px] shrink-0 whitespace-nowrap shadow-2xs">
+            <div className="bg-white text-[#DD5300] font-bold px-[14px] py-[7px] rounded-full text-[11px] leading-none shrink-0 whitespace-nowrap shadow-2xs">
               <span className="lg:hidden">
                 {language === "hi" ? "पहली चैट 100% निःशुल्क" : "First Chat is 100% FREE"}
               </span>
@@ -222,36 +223,36 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Full-bleed Header Main Row */}
         <div className="w-full bg-white">
-          <div className="max-w-7xl mx-auto px-3.5 sm:px-6">
-            <div className="flex items-center justify-between h-14 sm:h-16 lg:h-[68px] gap-2 lg:gap-3">
+          <div className="w-full px-[14px] sm:px-[20px] lg:px-[24px]">
+            <div className="flex items-center justify-between h-[52px] sm:h-[56px] lg:h-[68px] gap-2 lg:gap-3">
               {/* Brand */}
               <div className="shrink-0 flex items-center">
                 <Logo size="md" />
               </div>
 
-              {/* Desktop Navigation (lg to xl: 4 primary + More; xl+: all 8 inline) */}
+              {/* Desktop Navigation (lg to xl: 3 primary + More; xl+: all 8 inline) */}
               <nav
                 aria-label="Primary navigation"
                 className="hidden lg:flex items-center justify-center min-w-0 flex-1"
               >
                 {/* 1024px–1279px (lg only) */}
-                <div className="flex xl:hidden items-center gap-1.5">
+                <div className="flex xl:hidden items-center gap-[10px]">
                   {compactPrimaryLinks.map((item) => {
                     const isActive = pathname === item.href;
                     return (
                       <Link
                         key={item.href}
                         href={item.href}
-                        className={`inline-flex items-center gap-1 px-1.5 py-1.5 text-[11px] font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                        className={`inline-flex items-center gap-[5px] py-1.5 text-[12px] font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                           isActive
-                            ? "text-[#F86600] bg-[#FFF8F0] font-bold"
-                            : "text-[#171717] hover:text-[#F86600] hover:bg-[#FFF8F0]/70"
+                            ? "text-[#F86600] font-bold"
+                            : "text-[#171717] hover:text-[#F86600]"
                         }`}
                       >
                         <span>{item.name}</span>
                         {item.badge && (
                           <span
-                            className={`text-[8px] font-bold text-white px-1.5 py-0.5 rounded-full leading-none shrink-0 ${item.badgeColor}`}
+                            className={`text-[8px] font-bold text-white px-[6px] py-[2px] rounded-full leading-none shrink-0 ${item.badgeColor}`}
                           >
                             {item.badge}
                           </span>
@@ -265,7 +266,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       type="button"
                       onClick={() => setMoreDropdownOpen(!moreDropdownOpen)}
                       aria-expanded={moreDropdownOpen}
-                      className={`inline-flex items-center gap-1 px-2 py-1.5 text-[11px] font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                      className={`inline-flex items-center gap-1 px-2 py-1.5 text-[12px] font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                         moreDropdownOpen
                           ? "bg-[#FFF8F0] text-[#F86600]"
                           : "text-[#171717] hover:text-[#F86600] hover:bg-[#FFF8F0]/70"
@@ -300,23 +301,23 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </div>
 
                 {/* 1280px+ (xl, 1440px, 1920px): all 8 nav links visible inline */}
-                <div className="hidden xl:flex items-center gap-1.5">
+                <div className="hidden xl:flex items-center gap-[8px] min-[1360px]:gap-[14px]">
                   {navLinks.map((item) => {
                     const isActive = pathname === item.href;
                     return (
                       <Link
                         key={item.href}
                         href={item.href}
-                        className={`inline-flex items-center gap-1 px-1 py-1.5 text-[11.5px] font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                        className={`inline-flex items-center gap-[5px] py-1.5 text-[11.5px] min-[1360px]:text-[12px] font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                           isActive
-                            ? "text-[#F86600] bg-[#FFF8F0] font-bold"
-                            : "text-[#171717] hover:text-[#F86600] hover:bg-[#FFF8F0]/70"
+                            ? "text-[#F86600] font-bold"
+                            : "text-[#171717] hover:text-[#F86600]"
                         }`}
                       >
                         <span>{item.name}</span>
                         {item.badge && (
                           <span
-                            className={`text-[8px] font-bold text-white px-1 py-0.5 rounded-full leading-none shrink-0 ${item.badgeColor}`}
+                            className={`text-[8px] font-bold text-white px-[6px] py-[2px] rounded-full leading-none shrink-0 ${item.badgeColor}`}
                           >
                             {item.badge}
                           </span>
@@ -328,22 +329,22 @@ export const Navbar: React.FC<NavbarProps> = ({
               </nav>
 
               {/* Right Actions: min 16px (gap-4) between Hindi button and wallet pill */}
-              <div className="shrink-0 flex items-center gap-2.5 sm:gap-4">
+              <div className="shrink-0 flex items-center gap-[10px] sm:gap-4">
                 {/* Language Button (Tablet & Desktop header; Mobile uses drawer) */}
                 <button
                   type="button"
                   onClick={toggleLanguage}
-                  className="hidden sm:inline-flex items-center justify-center px-3 py-1.5 rounded-full bg-white hover:bg-[#FFF8F0] border-[1.5px] border-[#F86600] text-[#F86600] text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="hidden sm:inline-flex items-center justify-center px-[14px] py-[8px] lg:px-[16px] lg:py-[9px] rounded-full bg-white hover:bg-[#FFF8F0] border-[1.5px] border-[#F86600] text-[#F86600] text-[12px] lg:text-[13px] leading-none font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   title={language === "en" ? "हिन्दी में बदलें" : "Switch to English"}
                 >
                   {language === "en" ? "हिन्दी" : "EN"}
                 </button>
 
-                {/* Wallet Pill */}
+                {/* Wallet Pill (borderless) */}
                 <button
                   type="button"
                   onClick={onOpenWallet}
-                  className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#FFF3E6] hover:bg-orange-100 border border-orange-200/80 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-[6px] lg:gap-[8px] px-[11px] py-[7px] sm:px-[12px] sm:py-[8px] lg:px-[14px] lg:py-[9px] rounded-full bg-[#FFF3E6] hover:bg-orange-100 text-[12px] lg:text-[13px] leading-none font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   title="AstroPrakash Wallet"
                 >
                   <span className="text-[#171717]">₹{displayedBalance}</span>
@@ -356,7 +357,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <button
                       type="button"
                       onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#FFF3E6] border border-orange-200 text-[#171717] text-xs font-bold hover:bg-orange-100 transition-colors cursor-pointer shrink-0"
+                      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#FFF3E6] text-[#171717] text-xs font-bold hover:bg-orange-100 transition-colors cursor-pointer shrink-0"
                     >
                       <div className="w-6 h-6 rounded-full bg-gradient-to-r from-[#FF8A00] to-[#F86600] text-white flex items-center justify-center text-xs font-extrabold">
                         {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : "U"}
@@ -411,7 +412,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <button
                     type="button"
                     onClick={() => setAuthModalOpen(true)}
-                    className="hidden sm:inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-gradient-to-r from-[#FF8A00] to-[#F86600] hover:from-[#F86600] hover:to-[#EF5900] text-white text-xs font-bold shadow-xs transition-all cursor-pointer shrink-0 whitespace-nowrap active:scale-98"
+                    className="hidden sm:inline-flex items-center justify-center px-[16px] py-[9px] lg:px-[20px] lg:py-[10px] rounded-full bg-gradient-to-r from-[#FF8A00] to-[#F86600] hover:from-[#F86600] hover:to-[#EF5900] text-white text-[12px] lg:text-[13px] leading-none font-bold shadow-xs transition-all cursor-pointer shrink-0 whitespace-nowrap active:scale-98"
                   >
                     {t("signInBtn")}
                   </button>

@@ -5,7 +5,7 @@ import { siteConfig } from "@/config/siteConfig";
 
 interface LogoProps {
   className?: string;
-  size?: "sm" | "md" | "lg" | "xl";
+  size?: "sm" | "md" | "lg" | "xl" | "footer";
   showText?: boolean;
   dark?: boolean;
   showTagline?: boolean;
@@ -23,13 +23,15 @@ export const Logo: React.FC<LogoProps> = ({
   const iconSizes: Record<NonNullable<LogoProps["size"]>, string> = {
     sm: "w-8 h-8 rounded-[9px]",
     md: "w-8 h-8 sm:w-9 sm:h-9 lg:w-11 lg:h-11 rounded-[9px] sm:rounded-[10px] lg:rounded-[12px]",
+    footer: "w-[30px] h-[30px] sm:w-8 sm:h-8 lg:w-[38px] lg:h-[38px] rounded-[8px] sm:rounded-[9px] lg:rounded-[11px]",
     lg: "w-14 h-14 sm:w-16 sm:h-16 rounded-[18px]",
     xl: "w-[88px] h-[88px] rounded-[25px]",
   };
 
   const textSizes: Record<NonNullable<LogoProps["size"]>, string> = {
     sm: "text-[16px]",
-    md: "text-[15px] sm:text-[17px] lg:text-[18px] xl:text-[19px]",
+    md: "text-[15px] sm:text-[17px] lg:text-[20px]",
+    footer: "text-[15px] sm:text-[16px] lg:text-[18px]",
     lg: "text-2xl sm:text-3xl",
     xl: "text-[24px]",
   };
