@@ -2,6 +2,7 @@ from fastapi import APIRouter, Query, HTTPException
 from pydantic import BaseModel
 from typing import List, Optional
 from datetime import datetime
+import copy
 import uuid
 from app.seed_data import ASTROLOGERS_SEED
 from app.database import get_db
@@ -34,18 +35,25 @@ async def get_astrologers(
     onlineOnly: Optional[bool] = Query(False)
 ):
     db = get_db()
-    astrologers = list(ASTROLOGERS_SEED)
+    astrologers = None
 
     if db is not None:
         try:
             cursor = db.astrologers.find()
             db_list = await cursor.to_list(length=100)
             if db_list:
-                for a in db_list:
-                    a["_id"] = str(a["_id"])
-                astrologers = db_list
+                astrologers = [
+                    {k: copy.deepcopy(v) for k, v in a.items() if k != "_id"}
+                    for a in db_list
+                ]
         except Exception:
             pass
+
+    if not astrologers:
+        astrologers = [
+            {k: copy.deepcopy(v) for k, v in a.items() if k != "_id"}
+            for a in ASTROLOGERS_SEED
+        ]
 
     # Filtering
     filtered = []

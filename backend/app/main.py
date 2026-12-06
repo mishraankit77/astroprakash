@@ -1,3 +1,4 @@
+import copy
 import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -24,7 +25,7 @@ async def lifespan(app: FastAPI):
             count = await db.astrologers.count_documents({})
             if count == 0:
                 logger.info("Seeding initial Astrologers and AstroMall data into MongoDB...")
-                await db.astrologers.insert_many(ASTROLOGERS_SEED)
+                await db.astrologers.insert_many([copy.deepcopy(item) for item in ASTROLOGERS_SEED])
                 await db.products.insert_many(PRODUCTS_SEED)
         except Exception as e:
             logger.warning(f"Error during seeding: {e}")
@@ -40,7 +41,12 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "https://astroprakash-frontend.onrender.com",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ],
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -66,3 +72,7 @@ async def root():
         "status": "online",
         "version": "1.0.0"
     }
+
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
