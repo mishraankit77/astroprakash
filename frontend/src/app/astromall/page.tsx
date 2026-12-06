@@ -5,28 +5,55 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { WalletModal } from "@/components/WalletModal";
 import { useLanguage } from "@/context/LanguageContext";
+import { getApiBaseUrl } from "@/config/siteConfig";
 import {
   ShoppingBag,
   Star,
-  ShieldCheck,
   CheckCircle2,
   X,
-  Calendar,
-  User,
-  Phone,
-  Flame,
 } from "lucide-react";
+
+interface AstroMallProduct {
+  id: string;
+  name: string;
+  description: string;
+  image: string;
+  price: number;
+  originalPrice?: number;
+  category: string;
+  rating: number;
+  badge?: string;
+}
+
+const FALLBACK_MALA_IMAGE = "/rudraksha-mala.jpg";
+
+function resolveProductImage(src?: string): string {
+  if (!src) return FALLBACK_MALA_IMAGE;
+  const trimmed = src.trim();
+  if (trimmed.includes("photo-1599818493121-6f685810ce7f")) {
+    return FALLBACK_MALA_IMAGE;
+  }
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:" ? trimmed : FALLBACK_MALA_IMAGE;
+  } catch {
+    return FALLBACK_MALA_IMAGE;
+  }
+}
 
 export default function AstroMallPage() {
   const { language } = useLanguage();
-  const [products, setProducts] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState<AstroMallProduct[]>([]);
+  const [, setLoading] = useState(true);
   const [category, setCategory] = useState("all");
   const [walletOpen, setWalletOpen] = useState(false);
   const [walletBalance, setWalletBalance] = useState(100);
 
   // Booking Modal
-  const [selectedProduct, setSelectedProduct] = useState<any | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<AstroMallProduct | null>(null);
   const [bookingName, setBookingName] = useState("Rohit Sharma");
   const [bookingPhone, setBookingPhone] = useState("+91 9876543210");
   const [bookingGotra, setBookingGotra] = useState("Kashyapa");
@@ -36,7 +63,7 @@ export default function AstroMallPage() {
   useEffect(() => {
     async function loadMall() {
       try {
-        const res = await fetch("http://127.0.0.1:8000/api/mall/products");
+        const res = await fetch(`${getApiBaseUrl()}/api/mall/products`);
         if (res.ok) {
           const data = await res.json();
           setProducts(data.products);
@@ -57,10 +84,11 @@ export default function AstroMallPage() {
 
   const handleBook = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!selectedProduct) return;
     setSubmitting(true);
 
     try {
-      const res = await fetch("http://127.0.0.1:8000/api/mall/book-pooja", {
+      const res = await fetch(`${getApiBaseUrl()}/api/mall/book-pooja`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -139,8 +167,14 @@ export default function AstroMallPage() {
                 {/* Image */}
                 <div className="relative h-48 w-full overflow-hidden bg-neutral-100">
                   <img
-                    src={p.image}
+                    src={resolveProductImage(p.image)}
                     alt={p.name}
+                    referrerPolicy="no-referrer"
+                    onError={(e) => {
+                      if (!e.currentTarget.src.endsWith(FALLBACK_MALA_IMAGE)) {
+                        e.currentTarget.src = FALLBACK_MALA_IMAGE;
+                      }
+                    }}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                   {p.badge && (
