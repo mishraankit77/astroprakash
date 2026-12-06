@@ -27,7 +27,7 @@ async def lifespan(app: FastAPI):
             if count == 0:
                 logger.info("Seeding initial Astrologers and AstroMall data into MongoDB...")
                 await db.astrologers.insert_many([copy.deepcopy(item) for item in ASTROLOGERS_SEED])
-                await db.products.insert_many(PRODUCTS_SEED)
+                await db.products.insert_many([copy.deepcopy(item) for item in PRODUCTS_SEED])
         except Exception as e:
             logger.warning(f"Error during seeding: {e}")
     yield

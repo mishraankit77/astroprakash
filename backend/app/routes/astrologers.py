@@ -4,8 +4,12 @@ from typing import Annotated, List, Literal, Optional
 from datetime import datetime
 from urllib.parse import urlparse
 import copy
+import hashlib
+import hmac
 import logging
+import os
 import re
+import secrets
 import uuid
 from pymongo.errors import PyMongoError
 from app.seed_data import ASTROLOGERS_SEED
@@ -16,6 +20,20 @@ router = APIRouter(prefix="/api/astrologers", tags=["astrologers"])
 
 PRIVATE_FIELDS = {"_id", "phone", "email", "todayEarnings", "totalEarnings"}
 PUBLIC_PROJECTION = {field: 0 for field in PRIVATE_FIELDS}
+_DEV_FALLBACK_SECRET = secrets.token_bytes(32)
+
+def _get_jwt_secret() -> bytes:
+    secret = os.getenv("JWT_SECRET", "").strip()
+    if secret:
+        return secret.encode("utf-8")
+    if os.getenv("ENVIRONMENT", "development").lower() == "production":
+        raise RuntimeError("JWT_SECRET must be set in production")
+    return _DEV_FALLBACK_SECRET
+
+def create_astrologer_token(astro_id: str) -> str:
+    secret = _get_jwt_secret()
+    sig = hmac.new(secret, astro_id.encode("utf-8"), hashlib.sha256).hexdigest()
+    return f"{astro_id}.{sig}"
 
 def _sanitize_public_astrologer(doc: dict) -> dict:
     return {
@@ -39,20 +57,35 @@ def _verify_astrologer_auth(astro_id: str, authorization: Optional[str]) -> str:
             headers={"WWW-Authenticate": "Bearer"},
         )
     token = parts[1].strip()
-    match = re.fullmatch(r"jwt_token_([A-Za-z0-9_-]+)", token)
-    if not match:
+    token_parts = token.split(".")
+    if len(token_parts) != 2:
         raise HTTPException(
             status_code=401,
             detail="Invalid or malformed token",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    subject_id = match.group(1)
-    if subject_id != astro_id:
+    token_astro_id, provided_sig = token_parts
+    if not token_astro_id or not re.fullmatch(r"[0-9a-f]{64}", provided_sig):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or malformed token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    expected_sig = hmac.new(
+        _get_jwt_secret(), token_astro_id.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
+    if not hmac.compare_digest(provided_sig, expected_sig):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid token signature",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    if token_astro_id != astro_id:
         raise HTTPException(
             status_code=403,
             detail="Forbidden: token does not match astrologer",
         )
-    return subject_id
+    return token_astro_id
 
 class AstrologerRegisterRequest(BaseModel):
     name: str = Field(..., min_length=2, max_length=80)
@@ -200,6 +233,7 @@ async def register_astrologer(req: AstrologerRegisterRequest):
     return {
         "status": "success",
         "message": f"Congratulations {req.name}! Your Astrologer Profile has been submitted for verification on AstroPrakash.",
+        "token": create_astrologer_token(astro_id),
         "astrologer": _sanitize_public_astrologer(doc)
     }
 
