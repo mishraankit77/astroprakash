@@ -1,19 +1,21 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Logo } from "./Logo";
 import { AuthModal } from "./AuthModal";
 import { useLanguage } from "@/context/LanguageContext";
+import { siteConfig } from "@/config/siteConfig";
 import {
-  MessageSquare,
-  PhoneCall,
+  MessageCircle,
+  Phone,
   Sparkles,
-  Compass,
+  ScrollText,
   HeartHandshake,
-  SunMedium,
-  ShoppingBag,
+  Sun,
+  Gem,
+  CalendarDays,
   Wallet,
   Menu,
   X,
@@ -21,9 +23,8 @@ import {
   LogOut,
   ChevronDown,
   Globe,
-  Clock,
-  CheckCircle2,
-  Phone,
+  Compass,
+  type LucideIcon,
 } from "lucide-react";
 
 interface NavbarProps {
@@ -34,34 +35,69 @@ interface NavbarProps {
 interface NavLinkItem {
   name: string;
   href: string;
-  icon: any;
+  icon: LucideIcon;
   badge?: string;
   badgeColor?: string;
 }
 
+interface StoredUser {
+  name?: string;
+  phone?: string;
+  walletBalance?: number;
+}
+
+let cachedUserRaw: string | null = null;
+let cachedUserParsed: StoredUser | null = null;
+
+function subscribeUserStorage(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener("astroprakash-user-change", callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener("astroprakash-user-change", callback);
+  };
+}
+
+function getUserSnapshot(): StoredUser | null {
+  try {
+    const raw = localStorage.getItem("astroprakash_user");
+    if (raw === cachedUserRaw) return cachedUserParsed;
+    cachedUserRaw = raw;
+    cachedUserParsed = raw ? (JSON.parse(raw) as StoredUser) : null;
+    return cachedUserParsed;
+  } catch {
+    return null;
+  }
+}
+
+function getServerUserSnapshot(): StoredUser | null {
+  return null;
+}
+
 export const Navbar: React.FC<NavbarProps> = ({
   onOpenWallet,
-  walletBalance = 100,
+  walletBalance = siteConfig.prices.sampleWalletBalance,
 }) => {
   const pathname = usePathname();
-  const router = useRouter();
   const { language, toggleLanguage, t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [moreDropdownOpen, setMoreDropdownOpen] = useState(false);
-  const [currentUser, setCurrentUser] = useState<any>(null);
+  const [sessionOverride, setSessionOverride] = useState<
+    StoredUser | null | undefined
+  >(undefined);
+  const storedUser = useSyncExternalStore(
+    subscribeUserStorage,
+    getUserSnapshot,
+    getServerUserSnapshot
+  );
+  const currentUser =
+    sessionOverride !== undefined ? sessionOverride : storedUser;
   const moreRef = useRef<HTMLDivElement>(null);
   const userRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem("astroprakash_user");
-      if (stored) {
-        setCurrentUser(JSON.parse(stored));
-      }
-    } catch {}
-
     const handleClickOutside = (e: MouseEvent) => {
       if (moreRef.current && !moreRef.current.contains(e.target as Node)) {
         setMoreDropdownOpen(false);
@@ -76,306 +112,347 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const handleLogout = () => {
     localStorage.removeItem("astroprakash_user");
-    setCurrentUser(null);
+    setSessionOverride(null);
+    window.dispatchEvent(new Event("astroprakash-user-change"));
     setUserDropdownOpen(false);
   };
 
-  const primaryNavLinks: NavLinkItem[] = [
+  const navLinks: NavLinkItem[] = [
     {
       name: t("navChat"),
       href: "/chat-with-astrologer",
-      icon: MessageSquare,
+      icon: MessageCircle,
       badge: "FREE",
-      badgeColor: "bg-emerald-500",
+      badgeColor: "bg-[#16A34A]",
     },
     {
       name: t("navTalk"),
       href: "/talk-to-astrologer",
-      icon: PhoneCall,
+      icon: Phone,
       badge: "Live",
-      badgeColor: "bg-rose-500 animate-pulse",
+      badgeColor: "bg-[#DC2626]",
     },
     {
       name: t("navAI"),
       href: "/ai-astrologer",
       icon: Sparkles,
       badge: "AI",
-      badgeColor: "bg-orange-500",
+      badgeColor: "bg-[#7C3AED]",
     },
     {
       name: t("navFreeKundli"),
       href: "/free-kundli",
-      icon: Compass,
+      icon: ScrollText,
     },
     {
       name: t("navMatching"),
       href: "/kundli-matching",
       icon: HeartHandshake,
     },
-  ];
-
-  const secondaryNavLinks: NavLinkItem[] = [
     {
       name: t("navHoroscopes"),
       href: "/horoscopes",
-      icon: SunMedium,
+      icon: Sun,
     },
     {
       name: t("navAstromall"),
       href: "/astromall",
-      icon: ShoppingBag,
+      icon: Gem,
     },
     {
       name: t("navPanchang"),
       href: "/panchang",
-      icon: Clock,
+      icon: CalendarDays,
     },
   ];
 
-  const allNavLinks: NavLinkItem[] = [...primaryNavLinks, ...secondaryNavLinks];
+  // Below xl (1024px–1279px), fold the trailing 5 items into More so the bar has generous breathing room.
+  const compactPrimaryLinks = navLinks.slice(0, 3);
+  const compactOverflowLinks = navLinks.slice(3);
+
+  const displayedBalance = currentUser?.walletBalance ?? walletBalance;
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white border-b border-orange-100 shadow-[0_2px_15px_-3px_rgba(255,152,0,0.08)] w-full">
-        {/* Top Ticker Announcement */}
-        <div className="bg-gradient-to-r from-orange-600 via-amber-500 to-orange-500 text-white text-[10px] sm:text-[11px] font-semibold py-1 px-3 sm:px-6">
-          <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-2">
-            <span className="hidden lg:flex items-center gap-2 truncate">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0" />
+      <header className="sticky top-0 z-40 w-full bg-white border-b border-orange-100 shadow-[0_2px_15px_-3px_rgba(248,102,0,0.08)]">
+        {/* Full-bleed Announcement Bar */}
+        <div className="hidden sm:block w-full bg-gradient-to-r from-[#F86600] to-[#FF8A00] text-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex items-center justify-between gap-3 text-[11px] font-semibold">
+            {/* Tablet compact ticker */}
+            <div className="flex lg:hidden items-center gap-2 min-w-0">
+              <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse shrink-0" />
+              <span className="truncate">
+                {language === "hi"
+                  ? `${siteConfig.counts.verifiedAstrologers} प्रमाणित ज्योतिषी ऑनलाइन`
+                  : `${siteConfig.counts.verifiedAstrologers} Verified Astrologers Live`}
+              </span>
+            </div>
+
+            {/* Desktop full ticker */}
+            <div className="hidden lg:flex items-center gap-2 min-w-0">
+              <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse shrink-0" />
               <span className="truncate">{t("liveAstrologersTicker")}</span>
-            </span>
-            <span className="mx-auto lg:mx-0 font-bold bg-black/15 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] shrink-0 text-center">
-              {t("firstChatFree")}
-            </span>
-            <div className="hidden md:flex items-center gap-3 shrink-0">
+            </div>
+
+            {/* Center Offer Pill */}
+            <div className="bg-white text-[#DD5300] font-bold px-3.5 py-1 rounded-full text-[11px] shrink-0 whitespace-nowrap shadow-2xs">
+              <span className="lg:hidden">
+                {language === "hi" ? "पहली चैट 100% निःशुल्क" : "First Chat is 100% FREE"}
+              </span>
+              <span className="hidden lg:inline">{t("firstChatFree")}</span>
+            </div>
+
+            {/* Desktop Portal + Toll Free */}
+            <div className="hidden lg:flex items-center gap-4 shrink-0 whitespace-nowrap">
               <Link
                 href="/astrologer"
-                className="text-white hover:text-amber-100 text-[11px] font-bold bg-black/20 hover:bg-black/30 px-2.5 py-0.5 rounded-full border border-white/20 transition-all flex items-center gap-1"
+                className="inline-flex items-center gap-1.5 text-white hover:text-orange-100 font-semibold transition-colors"
               >
-                <span>🪔 {t("astrologerPortalLink")}</span>
-                <span className="text-[9px] bg-orange-500 text-white px-1.5 rounded-full">
-                  {language === "hi" ? "जुड़ें" : "Join"}
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  {t("astrologerPortalLink")} — {language === "hi" ? "जुड़ें" : "Join"}
                 </span>
               </Link>
-              <span className="text-orange-100 text-[11px] font-medium hidden xl:inline">
+              <span className="hidden xl:inline text-white/95">
                 {t("tollFreeText")}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Main Navbar Bar */}
-        <div className="w-full max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6">
-          <div className="flex items-center justify-between h-14 sm:h-18 gap-1.5 sm:gap-2">
-            {/* Left: Brand Logo (compact on mobile) */}
-            <div className="shrink-0 flex items-center">
-              <Logo size="md" />
-            </div>
+        {/* Full-bleed Header Main Row */}
+        <div className="w-full bg-white">
+          <div className="max-w-7xl mx-auto px-3.5 sm:px-6">
+            <div className="flex items-center justify-between h-14 sm:h-16 lg:h-[68px] gap-2 lg:gap-3">
+              {/* Brand */}
+              <div className="shrink-0 flex items-center">
+                <Logo size="md" />
+              </div>
 
-            {/* Center: Desktop Navigation Links (hidden on mobile/tablet) */}
-            <nav className="hidden lg:flex items-center space-x-0.5 xl:space-x-1 min-w-0">
-              {primaryNavLinks.map((item) => {
-                const Icon = item.icon;
-                const isActive = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`relative flex items-center gap-1 px-2 xl:px-2.5 py-1.5 text-[11px] xl:text-xs font-bold rounded-lg transition-all whitespace-nowrap ${
-                      isActive
-                        ? "text-orange-600 bg-orange-50/90 font-black shadow-xs"
-                        : "text-neutral-700 hover:text-orange-600 hover:bg-orange-50/60"
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-orange-500 shrink-0" />
-                    <span>{item.name}</span>
-                    {item.badge && (
-                      <span
-                        className={`text-[8px] xl:text-[9px] font-black text-white px-1 xl:px-1.5 py-0.2 rounded-full leading-tight shrink-0 ${item.badgeColor}`}
+              {/* Desktop Navigation (lg to xl: 4 primary + More; xl+: all 8 inline) */}
+              <nav
+                aria-label="Primary navigation"
+                className="hidden lg:flex items-center justify-center min-w-0 flex-1"
+              >
+                {/* 1024px–1279px (lg only) */}
+                <div className="flex xl:hidden items-center gap-1.5">
+                  {compactPrimaryLinks.map((item) => {
+                    const isActive = pathname === item.href;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className={`inline-flex items-center gap-1 px-1.5 py-1.5 text-[11px] font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                          isActive
+                            ? "text-[#F86600] bg-[#FFF8F0] font-bold"
+                            : "text-[#171717] hover:text-[#F86600] hover:bg-[#FFF8F0]/70"
+                        }`}
                       >
-                        {item.badge}
-                      </span>
-                    )}
-                  </Link>
-                );
-              })}
+                        <span>{item.name}</span>
+                        {item.badge && (
+                          <span
+                            className={`text-[8px] font-bold text-white px-1.5 py-0.5 rounded-full leading-none shrink-0 ${item.badgeColor}`}
+                          >
+                            {item.badge}
+                          </span>
+                        )}
+                      </Link>
+                    );
+                  })}
 
-              {/* Secondary Links on Wide screens (2XL) */}
-              <div className="hidden 2xl:flex items-center space-x-1">
-                {secondaryNavLinks.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = pathname === item.href;
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={`flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap ${
-                        isActive
-                          ? "text-orange-600 bg-orange-50/90 font-black"
-                          : "text-neutral-700 hover:text-orange-600 hover:bg-orange-50/60"
+                  <div className="relative shrink-0" ref={moreRef}>
+                    <button
+                      type="button"
+                      onClick={() => setMoreDropdownOpen(!moreDropdownOpen)}
+                      aria-expanded={moreDropdownOpen}
+                      className={`inline-flex items-center gap-1 px-2 py-1.5 text-[11px] font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                        moreDropdownOpen
+                          ? "bg-[#FFF8F0] text-[#F86600]"
+                          : "text-[#171717] hover:text-[#F86600] hover:bg-[#FFF8F0]/70"
                       }`}
                     >
-                      <Icon className="w-4 h-4 text-orange-500 shrink-0" />
-                      <span>{item.name}</span>
-                    </Link>
-                  );
-                })}
-              </div>
+                      <span>{language === "hi" ? "अधिक" : "More"}</span>
+                      <ChevronDown className="w-3.5 h-3.5" />
+                    </button>
 
-              {/* "More" Dropdown on medium screens (lg to 2xl) */}
-              <div className="relative 2xl:hidden" ref={moreRef}>
+                    {moreDropdownOpen && (
+                      <div className="absolute right-0 mt-1.5 w-48 bg-white rounded-xl shadow-xl border border-orange-100 py-1.5 z-50">
+                        {compactOverflowLinks.map((item) => {
+                          const Icon = item.icon;
+                          const isActive = pathname === item.href;
+                          return (
+                            <Link
+                              key={item.href}
+                              href={item.href}
+                              onClick={() => setMoreDropdownOpen(false)}
+                              className={`flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold hover:bg-[#FFF8F0] hover:text-[#F86600] ${
+                                isActive ? "text-[#F86600] bg-[#FFF8F0] font-bold" : "text-[#171717]"
+                              }`}
+                            >
+                              <Icon className="w-4 h-4 text-[#F86600] shrink-0" />
+                              <span>{item.name}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* 1280px+ (xl, 1440px, 1920px): all 8 nav links visible inline */}
+                <div className="hidden xl:flex items-center gap-1.5">
+                  {navLinks.map((item) => {
+                    const isActive = pathname === item.href;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className={`inline-flex items-center gap-1 px-1 py-1.5 text-[11.5px] font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                          isActive
+                            ? "text-[#F86600] bg-[#FFF8F0] font-bold"
+                            : "text-[#171717] hover:text-[#F86600] hover:bg-[#FFF8F0]/70"
+                        }`}
+                      >
+                        <span>{item.name}</span>
+                        {item.badge && (
+                          <span
+                            className={`text-[8px] font-bold text-white px-1 py-0.5 rounded-full leading-none shrink-0 ${item.badgeColor}`}
+                          >
+                            {item.badge}
+                          </span>
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </nav>
+
+              {/* Right Actions: min 16px (gap-4) between Hindi button and wallet pill */}
+              <div className="shrink-0 flex items-center gap-2.5 sm:gap-4">
+                {/* Language Button (Tablet & Desktop header; Mobile uses drawer) */}
                 <button
                   type="button"
-                  onClick={() => setMoreDropdownOpen(!moreDropdownOpen)}
-                  className={`flex items-center gap-1 px-2 py-1.5 text-xs font-bold rounded-lg text-neutral-700 hover:text-orange-600 hover:bg-orange-50/60 transition-colors ${
-                    moreDropdownOpen ? "bg-orange-50 text-orange-600" : ""
-                  }`}
+                  onClick={toggleLanguage}
+                  className="hidden sm:inline-flex items-center justify-center px-3 py-1.5 rounded-full bg-white hover:bg-[#FFF8F0] border-[1.5px] border-[#F86600] text-[#F86600] text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  title={language === "en" ? "हिन्दी में बदलें" : "Switch to English"}
                 >
-                  <span>{language === "hi" ? "अधिक" : "More"}</span>
-                  <ChevronDown className="w-3.5 h-3.5" />
+                  {language === "en" ? "हिन्दी" : "EN"}
                 </button>
 
-                {moreDropdownOpen && (
-                  <div className="absolute left-0 mt-1.5 w-44 bg-white rounded-xl shadow-xl border border-orange-100 py-1.5 z-50 animate-in fade-in zoom-in-95">
-                    {secondaryNavLinks.map((item) => {
-                      const Icon = item.icon;
-                      const isActive = pathname === item.href;
-                      return (
+                {/* Wallet Pill */}
+                <button
+                  type="button"
+                  onClick={onOpenWallet}
+                  className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#FFF3E6] hover:bg-orange-100 border border-orange-200/80 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  title="AstroPrakash Wallet"
+                >
+                  <span className="text-[#171717]">₹{displayedBalance}</span>
+                  <span className="hidden sm:inline text-[#F86600]">+ Add</span>
+                </button>
+
+                {/* Sign In Gradient / Profile Dropdown (Tablet & Desktop; Mobile reachable in drawer) */}
+                {currentUser ? (
+                  <div className="relative shrink-0 hidden sm:block" ref={userRef}>
+                    <button
+                      type="button"
+                      onClick={() => setUserDropdownOpen(!userDropdownOpen)}
+                      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[#FFF3E6] border border-orange-200 text-[#171717] text-xs font-bold hover:bg-orange-100 transition-colors cursor-pointer shrink-0"
+                    >
+                      <div className="w-6 h-6 rounded-full bg-gradient-to-r from-[#FF8A00] to-[#F86600] text-white flex items-center justify-center text-xs font-extrabold">
+                        {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : "U"}
+                      </div>
+                      <span className="max-w-[76px] truncate hidden md:inline text-xs">
+                        {currentUser.name}
+                      </span>
+                      <ChevronDown className="w-3.5 h-3.5 text-[#57534E]" />
+                    </button>
+
+                    {userDropdownOpen && (
+                      <div className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-orange-100 py-2 z-50">
+                        <div className="px-4 py-2 border-b border-orange-50">
+                          <div className="text-xs font-bold text-[#171717] truncate">
+                            {currentUser.name}
+                          </div>
+                          <div className="text-[10px] text-[#78716C] truncate">
+                            {currentUser.phone}
+                          </div>
+                        </div>
                         <Link
-                          key={item.href}
-                          href={item.href}
-                          onClick={() => setMoreDropdownOpen(false)}
-                          className={`flex items-center gap-2 px-3 py-2 text-xs font-semibold hover:bg-orange-50 hover:text-orange-600 ${
-                            isActive ? "text-orange-600 bg-orange-50/60 font-bold" : "text-neutral-700"
-                          }`}
+                          href="/free-kundli"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center gap-2 px-4 py-2 text-xs text-[#1C1917] hover:bg-[#FFF8F0] hover:text-[#F86600] font-medium"
                         >
-                          <Icon className="w-4 h-4 text-orange-500" />
-                          <span>{item.name}</span>
+                          <Compass className="w-3.5 h-3.5 text-[#F86600]" />
+                          <span>{language === "hi" ? "मेरी जन्म कुंडली" : "My Janam Kundli"}</span>
                         </Link>
-                      );
-                    })}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUserDropdownOpen(false);
+                            onOpenWallet?.();
+                          }}
+                          className="w-full text-left flex items-center gap-2 px-4 py-2 text-xs text-[#1C1917] hover:bg-[#FFF8F0] hover:text-[#F86600] font-medium cursor-pointer"
+                        >
+                          <Wallet className="w-3.5 h-3.5 text-[#F86600]" />
+                          <span>{language === "hi" ? "वॉलेट रिचार्ज" : "Recharge Wallet"}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleLogout}
+                          className="w-full text-left flex items-center gap-2 px-4 py-2 text-xs text-rose-600 hover:bg-rose-50 font-bold border-t border-orange-50 cursor-pointer"
+                        >
+                          <LogOut className="w-3.5 h-3.5" />
+                          <span>{language === "hi" ? "लॉग आउट" : "Sign Out"}</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            </nav>
-
-            {/* Right: Actions Section - Responsive & Guaranteed NO Clipping */}
-            <div className="shrink-0 flex items-center space-x-1 sm:space-x-2">
-              {/* Language Switcher Pill */}
-              <button
-                type="button"
-                onClick={toggleLanguage}
-                className="flex items-center gap-1 px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-neutral-800 text-[10px] sm:text-xs font-bold transition-all cursor-pointer shadow-2xs shrink-0"
-                title={language === "en" ? "हिन्दी में बदलें" : "Switch to English"}
-              >
-                <Globe className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-orange-600 shrink-0" />
-                <span className="font-extrabold text-[10px] sm:text-[11px]">
-                  {language === "en" ? "हिन्दी" : "EN"}
-                </span>
-              </button>
-
-              {/* AstroPrakash Wallet Pill */}
-              <button
-                type="button"
-                onClick={onOpenWallet}
-                className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full bg-orange-50 border border-orange-200/90 text-orange-900 text-[11px] sm:text-xs font-black hover:bg-orange-100 transition-all shadow-xs cursor-pointer group shrink-0"
-                title="AstroPrakash Wallet"
-              >
-                <Wallet className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-orange-500 group-hover:scale-110 transition-transform shrink-0" />
-                <span>₹{currentUser?.walletBalance || walletBalance}</span>
-                <span className="hidden sm:inline text-[9px] bg-orange-500 text-white px-1.5 py-0.2 rounded-full font-bold shrink-0">
-                  + Add
-                </span>
-              </button>
-
-              {/* Login / Profile Button for Tablet & Desktop */}
-              {currentUser ? (
-                <div className="relative shrink-0 hidden sm:block" ref={userRef}>
+                ) : (
                   <button
                     type="button"
-                    onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-orange-100/80 border border-orange-200 text-neutral-800 text-xs font-bold hover:bg-orange-100 transition-colors cursor-pointer shrink-0"
+                    onClick={() => setAuthModalOpen(true)}
+                    className="hidden sm:inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-gradient-to-r from-[#FF8A00] to-[#F86600] hover:from-[#F86600] hover:to-[#EF5900] text-white text-xs font-bold shadow-xs transition-all cursor-pointer shrink-0 whitespace-nowrap active:scale-98"
                   >
-                    <div className="w-6 h-6 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white flex items-center justify-center text-xs font-black shadow-xs">
-                      {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : "U"}
-                    </div>
-                    <span className="max-w-[70px] truncate hidden md:inline text-xs">{currentUser.name}</span>
-                    <ChevronDown className="w-3.5 h-3.5 text-neutral-500" />
+                    {t("signInBtn")}
                   </button>
+                )}
 
-                  {userDropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-orange-100 py-2 z-50 animate-in fade-in zoom-in-95">
-                      <div className="px-4 py-2 border-b border-orange-50">
-                        <div className="text-xs font-bold text-neutral-900 truncate">{currentUser.name}</div>
-                        <div className="text-[10px] text-neutral-400 truncate">{currentUser.phone}</div>
-                      </div>
-                      <Link
-                        href="/free-kundli"
-                        onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2 px-4 py-2 text-xs text-neutral-700 hover:bg-orange-50 hover:text-orange-600 font-medium"
-                      >
-                        <Compass className="w-3.5 h-3.5 text-orange-500" />
-                        <span>{language === "hi" ? "मेरी जन्म कुंडली" : "My Janam Kundli"}</span>
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setUserDropdownOpen(false);
-                          if (onOpenWallet) onOpenWallet();
-                        }}
-                        className="w-full text-left flex items-center gap-2 px-4 py-2 text-xs text-neutral-700 hover:bg-orange-50 hover:text-orange-600 font-medium cursor-pointer"
-                      >
-                        <Wallet className="w-3.5 h-3.5 text-orange-500" />
-                        <span>{language === "hi" ? "वॉलेट रिचार्ज" : "Recharge Wallet"}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleLogout}
-                        className="w-full text-left flex items-center gap-2 px-4 py-2 text-xs text-rose-600 hover:bg-rose-50 font-bold border-t border-orange-50 cursor-pointer"
-                      >
-                        <LogOut className="w-3.5 h-3.5" />
-                        <span>{language === "hi" ? "लॉग आउट" : "Sign Out"}</span>
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ) : (
+                {/* Hamburger Toggle (visible below lg: mobile & tablet) */}
                 <button
                   type="button"
-                  onClick={() => setAuthModalOpen(true)}
-                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-extrabold shadow-sm shadow-orange-500/20 transition-all cursor-pointer shrink-0 whitespace-nowrap active:scale-95"
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  className="lg:hidden p-1.5 rounded-lg text-[#171717] hover:text-[#F86600] hover:bg-[#FFF8F0] transition-colors shrink-0 cursor-pointer"
+                  aria-label="Toggle menu"
+                  aria-expanded={mobileMenuOpen}
                 >
-                  <User className="w-3.5 h-3.5" />
-                  <span>{t("signInBtn")}</span>
+                  {mobileMenuOpen ? (
+                    <X className="w-5 h-5 text-[#F86600]" />
+                  ) : (
+                    <Menu className="w-5 h-5" />
+                  )}
                 </button>
-              )}
-
-              {/* Mobile Menu Hamburger Toggle (ALWAYS visible on mobile & tablet) */}
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden p-1.5 rounded-lg text-neutral-700 hover:text-orange-600 hover:bg-orange-50 transition-colors shrink-0"
-                aria-label="Toggle menu"
-              >
-                {mobileMenuOpen ? <X className="w-5 h-5 text-orange-600" /> : <Menu className="w-5 h-5" />}
-              </button>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Mobile / Tablet Slide-out Drawer */}
+        {/* Mobile / Tablet Drawer (below lg) */}
         {mobileMenuOpen && (
-          <div className="lg:hidden bg-white border-b border-orange-100 px-4 pt-3 pb-6 space-y-2 shadow-xl animate-in slide-in-from-top-2 duration-200 max-h-[85vh] overflow-y-auto">
-            {/* User Account Quick Card in Drawer */}
-            <div className="p-3 bg-gradient-to-r from-orange-50 to-amber-50 rounded-2xl border border-orange-200/80 mb-3 flex items-center justify-between">
+          <div className="lg:hidden bg-white border-t border-orange-100 px-4 pt-3 pb-6 space-y-3 shadow-xl max-h-[85vh] overflow-y-auto">
+            {/* Account & Sign In Card */}
+            <div className="p-3 bg-[#FFF8F0] rounded-2xl border border-orange-200/70 flex items-center justify-between gap-2">
               {currentUser ? (
-                <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-full bg-orange-500 text-white flex items-center justify-center text-sm font-black shadow-xs">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-10 h-10 rounded-full bg-[#F86600] text-white flex items-center justify-center text-sm font-extrabold shrink-0">
                     {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : "U"}
                   </div>
-                  <div>
-                    <div className="text-xs font-bold text-neutral-900">{currentUser.name}</div>
-                    <div className="text-[10px] text-neutral-500">{currentUser.phone}</div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-[#171717] truncate">
+                      {currentUser.name}
+                    </div>
+                    <div className="text-[10px] text-[#57534E] truncate">
+                      {currentUser.phone}
+                    </div>
                   </div>
                 </div>
               ) : (
@@ -385,9 +462,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setMobileMenuOpen(false);
                     setAuthModalOpen(true);
                   }}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold shadow-xs transition-colors"
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-gradient-to-r from-[#FF8A00] to-[#F86600] hover:from-[#F86600] hover:to-[#EF5900] text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
                 >
-                  <User className="w-4 h-4" />
+                  <User className="w-4 h-4 shrink-0" />
                   <span>{language === "hi" ? "लॉगिन / साइन अप करें" : "Sign In / Register"}</span>
                 </button>
               )}
@@ -397,18 +474,33 @@ export const Navbar: React.FC<NavbarProps> = ({
                   type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    if (onOpenWallet) onOpenWallet();
+                    onOpenWallet?.();
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-white text-orange-600 border border-orange-200 text-xs font-bold shadow-2xs hover:bg-orange-50"
+                  className="px-3 py-1.5 rounded-full bg-white text-[#F86600] border border-orange-200 text-xs font-bold shrink-0 cursor-pointer"
                 >
-                  ₹{currentUser?.walletBalance || walletBalance} + Add
+                  ₹{displayedBalance} + Add
                 </button>
               )}
             </div>
 
+            {/* Quick Language Toggle for mobile (< sm) */}
+            <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#FFFDF9] border border-orange-100 sm:hidden">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#1C1917]">
+                <Globe className="w-4 h-4 text-[#F86600]" />
+                <span>{language === "hi" ? "भाषा बदलें" : "Language"}</span>
+              </div>
+              <button
+                type="button"
+                onClick={toggleLanguage}
+                className="px-3 py-1 rounded-full bg-white border-[1.5px] border-[#F86600] text-[#F86600] text-xs font-bold cursor-pointer"
+              >
+                {language === "en" ? "हिन्दी" : "English"}
+              </button>
+            </div>
+
             {/* Navigation links */}
             <div className="space-y-1">
-              {allNavLinks.map((item) => {
+              {navLinks.map((item) => {
                 const Icon = item.icon;
                 const isActive = pathname === item.href;
                 return (
@@ -416,19 +508,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold ${
+                    className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-colors ${
                       isActive
-                        ? "text-orange-600 bg-orange-50 font-black"
-                        : "text-neutral-700 hover:text-orange-600 hover:bg-orange-50"
+                        ? "text-[#F86600] bg-[#FFF8F0]"
+                        : "text-[#171717] hover:text-[#F86600] hover:bg-[#FFF8F0]"
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <Icon className="w-4 h-4 text-orange-500" />
+                      <Icon className="w-4 h-4 text-[#F86600] shrink-0" />
                       <span>{item.name}</span>
                     </div>
                     {item.badge && (
                       <span
-                        className={`text-[9px] font-black text-white px-2 py-0.5 rounded-full ${item.badgeColor}`}
+                        className={`text-[9px] font-bold text-white px-2 py-0.5 rounded-full ${item.badgeColor}`}
                       >
                         {item.badge}
                       </span>
@@ -438,16 +530,19 @@ export const Navbar: React.FC<NavbarProps> = ({
               })}
             </div>
 
-            {/* Drawer Bottom Actions */}
-            <div className="pt-3 border-t border-orange-100 mt-3 space-y-2">
+            {/* Drawer Footer Links */}
+            <div className="pt-3 border-t border-orange-100 space-y-2">
               <Link
                 href="/astrologer"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold bg-orange-100/70 text-orange-950 border border-orange-200"
+                className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold bg-[#FFF3E6] text-[#171717] border border-orange-200"
               >
-                <span>🪔 {t("astrologerPortalLink")}</span>
-                <span className="text-[10px] bg-orange-500 text-white px-2 py-0.5 rounded-full font-bold">
-                  {language === "hi" ? "हमारे साथ जुड़ें" : "Earn with us"}
+                <span className="inline-flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-[#F86600] shrink-0" />
+                  <span>{t("astrologerPortalLink")}</span>
+                </span>
+                <span className="text-[10px] bg-[#F86600] text-white px-2.5 py-0.5 rounded-full font-bold">
+                  {language === "hi" ? "हमारे साथ जुड़ें" : "Join"}
                 </span>
               </Link>
 
@@ -458,7 +553,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     handleLogout();
                     setMobileMenuOpen(false);
                   }}
-                  className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs text-rose-600 font-bold hover:bg-rose-50 rounded-xl"
+                  className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs text-rose-600 font-bold hover:bg-rose-50 rounded-xl cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>{language === "hi" ? "लॉग आउट करें" : "Sign Out"}</span>
@@ -474,7 +569,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         isOpen={authModalOpen}
         onClose={() => setAuthModalOpen(false)}
         onSuccess={(user) => {
-          setCurrentUser(user);
+          setSessionOverride(user);
+          window.dispatchEvent(new Event("astroprakash-user-change"));
         }}
       />
     </>

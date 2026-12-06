@@ -1,6 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useSyncExternalStore } from "react";
+import { siteConfig } from "@/config/siteConfig";
 
 export type Language = "en" | "hi";
 
@@ -14,20 +15,20 @@ interface LanguageContextType {
 const translations: Record<string, { en: string; hi: string }> = {
   // Top Banner & Announcement
   liveAstrologersTicker: {
-    en: "🔴 1,420 Verified Astrologers Live | 18,940+ Consultations Today",
-    hi: "🔴 1,420 प्रमाणित ज्योतिषी ऑनलाइन | आज 18,940+ परामर्श संपन्न",
+    en: `${siteConfig.counts.verifiedAstrologers} Verified Astrologers Live | ${siteConfig.counts.consultationsToday} Consultations Today`,
+    hi: `${siteConfig.counts.verifiedAstrologers} प्रमाणित ज्योतिषी ऑनलाइन | आज ${siteConfig.counts.consultationsToday} परामर्श संपन्न`,
   },
   firstChatFree: {
-    en: "✨ First Chat is 100% FREE • 24x7 Vedic Discernment",
-    hi: "✨ पहली चैट 100% निःशुल्क • 24x7 प्रामाणिक वैदिक मार्गदर्शन",
+    en: "First Chat is 100% FREE • 24x7 Vedic Discernment",
+    hi: "पहली चैट 100% निःशुल्क • 24x7 प्रामाणिक वैदिक मार्गदर्शन",
   },
   astrologerPortalLink: {
     en: "Astrologer Portal",
     hi: "ज्योतिषी पोर्टल",
   },
   tollFreeText: {
-    en: "Toll Free: 1800-ASTRO-PRAKASH",
-    hi: "टोल फ्री: 1800-ASTRO-PRAKASH",
+    en: `Toll Free: ${siteConfig.contact.tollFree}`,
+    hi: `टोल फ्री: ${siteConfig.contact.tollFree}`,
   },
 
   // Navbar Links
@@ -360,22 +361,39 @@ const LanguageContext = createContext<LanguageContextType>({
   t: (key: string) => key,
 });
 
-export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [language, setLanguageState] = useState<Language>("en");
+function subscribeLang(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener("astroprakash-lang-change", callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener("astroprakash-lang-change", callback);
+  };
+}
 
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem("astroprakash_lang") as Language;
-      if (stored === "en" || stored === "hi") {
-        setLanguageState(stored);
-      }
-    } catch {}
-  }, []);
+function getLangSnapshot(): Language {
+  try {
+    const stored = localStorage.getItem("astroprakash_lang");
+    return stored === "hi" ? "hi" : "en";
+  } catch {
+    return "en";
+  }
+}
+
+function getServerLangSnapshot(): Language {
+  return "en";
+}
+
+export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const language = useSyncExternalStore(
+    subscribeLang,
+    getLangSnapshot,
+    getServerLangSnapshot
+  );
 
   const setLanguage = (lang: Language) => {
-    setLanguageState(lang);
     try {
       localStorage.setItem("astroprakash_lang", lang);
+      window.dispatchEvent(new Event("astroprakash-lang-change"));
     } catch {}
   };
 

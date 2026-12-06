@@ -11,7 +11,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#FF6D00",
+  themeColor: "#F86600",
 };
 
 export const metadata: Metadata = {
@@ -30,9 +30,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="h-full bg-[#FFFDF9]">
-      <body className={`${inter.className} min-h-full flex flex-col bg-[#FFFDF9] text-neutral-800 antialiased selection:bg-orange-100 selection:text-orange-900`}>
+      <body className={`${inter.className} min-h-full w-full flex flex-col bg-[#FFFDF9] text-[#1C1917] antialiased selection:bg-orange-100 selection:text-orange-900`}>
         <LanguageProvider>
-          <div className="flex-1 flex flex-col pb-16 lg:pb-0">
+          <div className="flex-1 flex flex-col w-full pb-16 md:pb-0">
             {children}
           </div>
           <Suspense fallback={null}>
