@@ -1,5 +1,6 @@
 import copy
 import logging
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
@@ -39,17 +40,24 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+def _get_allowed_origins() -> list[str]:
+    raw_origins = os.getenv("ALLOWED_ORIGINS", "")
+    origins = [o.strip() for o in raw_origins.split(",") if o.strip() and o.strip() != "*"]
+    if not origins:
+        origins = ["https://astroprakash-frontend.onrender.com"]
+    if os.getenv("ENVIRONMENT", "development").lower() != "production":
+        for dev_origin in ("http://localhost:3000", "http://127.0.0.1:3000"):
+            if dev_origin not in origins:
+                origins.append(dev_origin)
+    return origins
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "https://astroprakash-frontend.onrender.com",
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-    ],
-    allow_origin_regex=r"https://.*\.vercel\.app",
+    allow_origins=_get_allowed_origins(),
+    allow_origin_regex=r"^https://astroprakash(-[a-z0-9-]+)?\.vercel\.app$",
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 # Include Routers
