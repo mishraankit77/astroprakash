@@ -325,7 +325,7 @@ export default function HomePage() {
               <div className="w-full sm:w-auto flex flex-col items-center gap-[9px] sm:gap-[10px] lg:flex-row lg:gap-[12px]">
                 <Link
                   href="/chat-with-astrologer"
-                  className="w-full md:w-[420px] lg:w-auto inline-flex items-center justify-center px-[22px] py-[12px] rounded-full bg-[#F86600] hover:bg-[#EF5900] text-white font-bold text-[13px] lg:text-[14px] leading-none transition-colors whitespace-nowrap"
+                  className="w-full md:w-[420px] lg:w-auto inline-flex items-center justify-center px-[22px] py-[12px] rounded-full bg-[#F86600] hover:bg-[#EF5900] text-white font-bold text-[14px] leading-none transition-colors whitespace-nowrap"
                 >
                   {language === "hi"
                     ? "ज्योतिषी से चैट करें (पहली चैट FREE)"

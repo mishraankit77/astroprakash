@@ -41,7 +41,7 @@ function getInitials(name: string): string {
 function isSafeAvatarSrc(src?: string): boolean {
   if (!src) return false;
   const trimmed = src.trim();
-  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.startsWith("/\\")) {
     return true;
   }
   try {

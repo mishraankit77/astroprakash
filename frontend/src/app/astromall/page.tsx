@@ -33,7 +33,7 @@ function resolveProductImage(src?: string): string {
   if (trimmed.includes("photo-1599818493121-6f685810ce7f")) {
     return FALLBACK_MALA_IMAGE;
   }
-  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//") && !trimmed.startsWith("/\\")) {
     return trimmed;
   }
   try {
