@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Logo } from "./Logo";
 import { AuthModal } from "./AuthModal";
 import { useLanguage } from "@/context/LanguageContext";
+import { clearAuthSession } from "@/lib/authHelpers";
 import {
   siteConfig,
   formatHundredChunk,
@@ -125,9 +126,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, []);
 
   const handleLogout = () => {
-    localStorage.removeItem("astroprakash_user");
+    clearAuthSession();
     setSessionOverride(null);
-    window.dispatchEvent(new Event("astroprakash-user-change"));
     setUserDropdownOpen(false);
   };
 

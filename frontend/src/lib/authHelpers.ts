@@ -179,6 +179,12 @@ export function persistAuthSession(user: AuthUser, token?: string | null): void 
   window.dispatchEvent(new Event("astroprakash-user-change"));
 }
 
+export function clearAuthSession(): void {
+  localStorage.removeItem("astroprakash_user");
+  localStorage.removeItem("astroprakash_token");
+  window.dispatchEvent(new Event("astroprakash-user-change"));
+}
+
 export interface GoogleCredentialResponse {
   credential?: string;
 }
