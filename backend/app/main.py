@@ -84,3 +84,27 @@ async def root():
 @app.get("/health")
 async def health():
     return {"status": "ok"}
+
+@app.get("/api/stats/public")
+async def get_public_stats():
+    db = get_db()
+    astrologers_count = len(ASTROLOGERS_SEED)
+    consultations_count = 0
+    seekers_count = 0
+
+    if db is not None:
+        try:
+            astrologers_count = int(await db.astrologers.count_documents({}))
+            consultations_count = int(await db.consultations.count_documents({}))
+            seekers_count = int(await db.users.count_documents({}))
+        except Exception as exc:
+            logger.warning("Failed to fetch public stats from MongoDB: %s", exc)
+            astrologers_count = len(ASTROLOGERS_SEED)
+            consultations_count = 0
+            seekers_count = 0
+
+    return {
+        "astrologersCount": astrologers_count,
+        "consultationsCount": consultations_count,
+        "seekersCount": seekers_count,
+    }
