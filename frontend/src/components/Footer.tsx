@@ -23,7 +23,10 @@ export const Footer: React.FC = () => {
       label: language === "hi" ? "एस्ट्रोमॉल उत्पाद" : "AstroMall Products",
     },
     {
-      stat: siteConfig.counts.footerSatisfactionRating,
+      stat:
+        language === "hi"
+          ? siteConfig.counts.footerSatisfactionStatHi
+          : siteConfig.counts.footerSatisfactionStat,
       label: language === "hi" ? "साधक संतुष्टि" : "User Satisfaction",
     },
   ];

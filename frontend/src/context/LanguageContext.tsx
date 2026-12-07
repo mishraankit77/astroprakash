@@ -15,8 +15,8 @@ interface LanguageContextType {
 const translations: Record<string, { en: string; hi: string }> = {
   // Top Banner & Announcement
   liveAstrologersTicker: {
-    en: `${siteConfig.counts.verifiedAstrologers} Verified Astrologers Live | ${siteConfig.counts.consultationsToday} Consultations Today`,
-    hi: `${siteConfig.counts.verifiedAstrologers} प्रमाणित ज्योतिषी ऑनलाइन | आज ${siteConfig.counts.consultationsToday} परामर्श संपन्न`,
+    en: `${siteConfig.counts.verifiedAstrologers} | ${siteConfig.counts.consultationsToday}`,
+    hi: `${siteConfig.counts.verifiedAstrologersHi} | ${siteConfig.counts.consultationsTodayHi}`,
   },
   firstChatFree: {
     en: "First Chat is 100% FREE • 24x7 Vedic Discernment",
