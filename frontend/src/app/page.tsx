@@ -11,7 +11,13 @@ import { WalletModal } from "@/components/WalletModal";
 import { ConsultationModal } from "@/components/ConsultationModal";
 import { AuthModal } from "@/components/AuthModal";
 import { useLanguage } from "@/context/LanguageContext";
-import { siteConfig, getApiBaseUrl } from "@/config/siteConfig";
+import {
+  siteConfig,
+  getApiBaseUrl,
+  formatHundredChunk,
+  fetchPublicStats,
+  type PublicStats,
+} from "@/config/siteConfig";
 import {
   MessageCircle,
   Phone,
@@ -50,6 +56,18 @@ export default function HomePage() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [retryNonce, setRetryNonce] = useState(0);
+  const [publicStats, setPublicStats] = useState<PublicStats | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchPublicStats(controller.signal).then((stats) => {
+      if (stats) setPublicStats(stats);
+    });
+    return () => controller.abort();
+  }, []);
+
+  const astroChunk = formatHundredChunk(publicStats?.verifiedAstrologers);
+  const seekersChunk = formatHundredChunk(publicStats?.seekers);
 
   const handleRetry = useCallback(() => {
     setFetchStatus("loading");
@@ -183,12 +201,12 @@ export default function HomePage() {
       title: language === "hi" ? "100% प्रमाणित ज्योतिषी" : "100% Verified Astrologers",
       desc:
         language === "hi"
-          ? `प्रत्येक ज्योतिषी परामर्श से पहले हमारी ${siteConfig.counts.verificationSteps} सत्यापन प्रक्रिया और ${siteConfig.counts.acceptanceRate} चयन मानदंड को पार करता है।`
-          : "Every astrologer passes a strict 1-of-50 selection and identity verification before taking a single consultation.",
+          ? `प्रत्येक ज्योतिषी परामर्श से पहले हमारी ${siteConfig.counts.verificationStepsHi} प्रक्रिया और ${siteConfig.counts.acceptanceRateHi} को पार करता है।`
+          : `Every astrologer passes our ${siteConfig.counts.verificationSteps} and ${siteConfig.counts.acceptanceRate} before taking a single consultation.`,
       compactDesc:
         language === "hi"
-          ? `${siteConfig.counts.acceptanceRate} चयन और पहचान सत्यापन।`
-          : "Strict 1-of-50 selection and identity verification.",
+          ? `${siteConfig.counts.acceptanceRateHi} और पहचान सत्यापन।`
+          : `${siteConfig.counts.acceptanceRate} and identity verification.`,
     },
     {
       icon: RotateCcw,
@@ -245,18 +263,26 @@ export default function HomePage() {
                 <span className="w-2 h-2 rounded-full bg-[#F86600] animate-pulse shrink-0" />
                 <span className="sm:hidden">
                   {language === "hi"
-                    ? `${siteConfig.counts.verifiedAstrologers}+ ज्योतिषी ऑनलाइन • ${siteConfig.counts.rating}`
-                    : `${siteConfig.counts.verifiedAstrologers}+ Astrologers Live • ${siteConfig.counts.rating}`}
+                    ? astroChunk
+                      ? `${astroChunk} ज्योतिषी ऑनलाइन`
+                      : siteConfig.counts.verifiedAstrologersHi
+                    : astroChunk
+                    ? `${astroChunk} Astrologers Live`
+                    : siteConfig.counts.verifiedAstrologers}
                 </span>
                 <span className="hidden sm:inline lg:hidden">
                   {language === "hi"
-                    ? `${siteConfig.counts.verifiedAstrologers}+ प्रमाणित ज्योतिषी ऑनलाइन • ${siteConfig.counts.rating}`
-                    : `${siteConfig.counts.verifiedAstrologers}+ Verified Astrologers Live • ${siteConfig.counts.rating}`}
+                    ? astroChunk
+                      ? `${astroChunk} प्रमाणित ज्योतिषी ऑनलाइन`
+                      : siteConfig.counts.verifiedAstrologersHi
+                    : astroChunk
+                    ? `${astroChunk} Verified Astrologers Live`
+                    : siteConfig.counts.verifiedAstrologers}
                 </span>
                 <span className="hidden lg:inline">
                   {language === "hi"
-                    ? `${siteConfig.counts.verifiedAstrologers}+ प्रमाणित ज्योतिषी ऑनलाइन • ${siteConfig.counts.seekers} साधकों द्वारा ${siteConfig.counts.rating}`
-                    : `${siteConfig.counts.verifiedAstrologers}+ Verified Astrologers Live • Rated ${siteConfig.counts.rating} by ${siteConfig.counts.seekers} Seekers`}
+                    ? `${astroChunk ? `${astroChunk} प्रमाणित ज्योतिषी ऑनलाइन` : siteConfig.counts.verifiedAstrologersHi} • ${seekersChunk ? `${seekersChunk} साधकों द्वारा विश्वसनीय` : siteConfig.counts.seekersHi}`
+                    : `${astroChunk ? `${astroChunk} Verified Astrologers Live` : siteConfig.counts.verifiedAstrologers} • ${seekersChunk ? `Trusted by ${seekersChunk} Seekers` : siteConfig.counts.seekers}`}
                 </span>
               </div>
 
@@ -406,8 +432,12 @@ export default function HomePage() {
               >
                 <span>
                   {language === "hi"
-                    ? `सभी ${siteConfig.counts.verifiedAstrologers}+ ज्योतिषी देखें`
-                    : `View All ${siteConfig.counts.verifiedAstrologers}+ Astrologers`}
+                    ? astroChunk
+                      ? `सभी ${astroChunk} ज्योतिषी देखें`
+                      : "सभी प्रमाणित ज्योतिषी देखें"
+                    : astroChunk
+                    ? `View All ${astroChunk} Astrologers`
+                    : "View All Verified Astrologers"}
                 </span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" />
               </Link>
@@ -601,8 +631,12 @@ export default function HomePage() {
               </p>
               <h2 className="text-[21px] leading-[26px] sm:text-[26px] sm:leading-normal lg:text-[34px] font-extrabold text-[#171717]">
                 {language === "hi"
-                  ? "लाखों साधक एस्ट्रोप्रकाश पर क्यों विश्वास करते हैं?"
-                  : `Why ${siteConfig.counts.trustHeadingAudience} Trust AstroPrakash`}
+                  ? seekersChunk
+                    ? `${seekersChunk} साधक एस्ट्रोप्रकाश पर क्यों विश्वास करते हैं`
+                    : siteConfig.counts.trustHeadingHi
+                  : seekersChunk
+                  ? `Why ${seekersChunk} Seekers Trust AstroPrakash`
+                  : siteConfig.counts.trustHeading}
               </h2>
             </div>
 

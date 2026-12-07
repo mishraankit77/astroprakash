@@ -6,7 +6,12 @@ import { usePathname } from "next/navigation";
 import { Logo } from "./Logo";
 import { AuthModal } from "./AuthModal";
 import { useLanguage } from "@/context/LanguageContext";
-import { siteConfig } from "@/config/siteConfig";
+import {
+  siteConfig,
+  formatHundredChunk,
+  fetchPublicStats,
+  type PublicStats,
+} from "@/config/siteConfig";
 import {
   MessageCircle,
   Phone,
@@ -87,6 +92,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [sessionOverride, setSessionOverride] = useState<
     StoredUser | null | undefined
   >(undefined);
+  const [publicStats, setPublicStats] = useState<PublicStats | null>(null);
   const storedUser = useSyncExternalStore(
     subscribeUserStorage,
     getUserSnapshot,
@@ -96,6 +102,14 @@ export const Navbar: React.FC<NavbarProps> = ({
     sessionOverride !== undefined ? sessionOverride : storedUser;
   const moreRef = useRef<HTMLDivElement>(null);
   const userRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchPublicStats(controller.signal).then((stats) => {
+      if (stats) setPublicStats(stats);
+    });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -172,6 +186,19 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const displayedBalance = currentUser?.walletBalance ?? walletBalance;
 
+  const astroChunk = formatHundredChunk(publicStats?.verifiedAstrologers);
+  const consultChunk = formatHundredChunk(publicStats?.consultations);
+  const compactTickerText =
+    language === "hi"
+      ? `${astroChunk ? `${astroChunk} ` : ""}${siteConfig.counts.verifiedAstrologersHi}`
+      : `${astroChunk ? `${astroChunk} ` : ""}${siteConfig.counts.verifiedAstrologers}`;
+  const fullTickerText =
+    astroChunk || consultChunk
+      ? language === "hi"
+        ? `${astroChunk ? `${astroChunk} ` : ""}${siteConfig.counts.verifiedAstrologersHi} | ${consultChunk ? `${consultChunk} परामर्श` : siteConfig.counts.consultationsTodayHi}`
+        : `${astroChunk ? `${astroChunk} ` : ""}${siteConfig.counts.verifiedAstrologers} | ${consultChunk ? `${consultChunk} Consultations` : siteConfig.counts.consultationsToday}`
+      : t("liveAstrologersTicker");
+
   // Announcement + Main Header updated to Figma 1440 / 768 / 375
   return (
     <>
@@ -182,17 +209,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Tablet compact ticker */}
             <div className="flex lg:hidden items-center gap-2 min-w-0">
               <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse shrink-0" />
-              <span className="truncate">
-                {language === "hi"
-                  ? `${siteConfig.counts.verifiedAstrologers} प्रमाणित ज्योतिषी ऑनलाइन`
-                  : `${siteConfig.counts.verifiedAstrologers} Verified Astrologers Live`}
-              </span>
+              <span className="truncate">{compactTickerText}</span>
             </div>
 
             {/* Desktop full ticker */}
             <div className="hidden lg:flex items-center gap-2 min-w-0">
               <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse shrink-0" />
-              <span className="truncate">{t("liveAstrologersTicker")}</span>
+              <span className="truncate">{fullTickerText}</span>
             </div>
 
             {/* Center Offer Pill */}
