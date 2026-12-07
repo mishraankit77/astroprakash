@@ -14,7 +14,7 @@ import uuid
 
 from fastapi import APIRouter, HTTPException
 import httpx
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 
 from app.database import get_db
 from app.services.vedic_astro import calculate_kundli
@@ -327,6 +327,7 @@ class VerifyOtpRequest(BaseModel):
 class SignupRequest(BaseModel):
     name: str
     phone: str
+    password: str = Field(..., min_length=8, max_length=256)
     email: Optional[str] = None
     gender: Optional[str] = "male"
     dob: Optional[str] = "1995-08-15"
@@ -336,19 +337,27 @@ class SignupRequest(BaseModel):
 
 class LoginRequest(BaseModel):
     phoneOrEmail: str
-    password: Optional[str] = None
+    password: str
 
 
 class EmailSignupRequest(BaseModel):
     name: str
     email: str
-    password: str
+    password: str = Field(..., min_length=8, max_length=256)
     phone: Optional[str] = None
     gender: Optional[str] = "male"
     dob: Optional[str] = "1995-08-15"
     tob: Optional[str] = "14:30"
     pob: Optional[str] = None
     place: Optional[str] = None
+
+    @field_validator("email")
+    @classmethod
+    def validate_email_format(cls, v: str) -> str:
+        normalized = v.strip().lower()
+        if not normalized or len(normalized) > 254 or not EMAIL_REGEX.match(normalized):
+            raise ValueError("Please enter a valid email address.")
+        return normalized
 
 
 class EmailLoginRequest(BaseModel):
@@ -574,7 +583,7 @@ async def google_auth(req: GoogleAuthRequest):
                 params={"id_token": credential},
             )
     except httpx.HTTPError as exc:
-        logger.warning("Google tokeninfo request failed: %s", exc)
+        logger.warning("Google tokeninfo request failed: %s", type(exc).__name__)
         raise HTTPException(
             status_code=502,
             detail="Unable to verify Google credential at this time.",
@@ -619,12 +628,15 @@ async def google_auth(req: GoogleAuthRequest):
 @router.post("/signup")
 async def signup(req: SignupRequest):
     phone = req.phone.strip()
+    if not phone:
+        raise HTTPException(status_code=400, detail="Phone number is required.")
     name = req.name.strip() or "Astro Seeker"
     email = (
         req.email.strip().lower()
         if req.email and req.email.strip()
         else f"{name.lower().replace(' ', '')}@gmail.com"
     )
+    password_hash = _hash_password(req.password)
     user_data = _build_new_user_doc(
         name=name,
         email=email,
@@ -634,6 +646,7 @@ async def signup(req: SignupRequest):
         tob=req.tob or "14:30",
         place=req.place or "New Delhi, India",
         auth_provider="phone",
+        password_hash=password_hash,
     )
 
     db = get_db()
@@ -641,13 +654,27 @@ async def signup(req: SignupRequest):
         try:
             existing = await db.users.find_one({"phone": phone})
             if existing:
-                await db.users.update_one({"phone": phone}, {"$set": copy.deepcopy(user_data)})
-            else:
-                await db.users.insert_one(copy.deepcopy(user_data))
+                raise HTTPException(
+                    status_code=409,
+                    detail="An account with this phone number already exists.",
+                )
+            await db.users.insert_one(copy.deepcopy(user_data))
+        except HTTPException:
+            raise
         except Exception as exc:
             logger.warning("MongoDB error in legacy signup; falling back: %s", exc)
+            if phone in IN_MEMORY_PHONE_USERS:
+                raise HTTPException(
+                    status_code=409,
+                    detail="An account with this phone number already exists.",
+                )
             IN_MEMORY_PHONE_USERS[phone] = copy.deepcopy(user_data)
     else:
+        if phone in IN_MEMORY_PHONE_USERS:
+            raise HTTPException(
+                status_code=409,
+                detail="An account with this phone number already exists.",
+            )
         IN_MEMORY_PHONE_USERS[phone] = copy.deepcopy(user_data)
 
     safe_user = _sanitize_user(user_data)
@@ -662,6 +689,9 @@ async def signup(req: SignupRequest):
 @router.post("/login")
 async def login(req: LoginRequest):
     val = req.phoneOrEmail.strip()
+    if not val or not req.password:
+        raise HTTPException(status_code=401, detail="Invalid credentials.")
+
     db = get_db()
     user: Optional[Dict[str, Any]] = None
 
@@ -677,21 +707,17 @@ async def login(req: LoginRequest):
     if user is None:
         user = IN_MEMORY_PHONE_USERS.get(val) or IN_MEMORY_USERS.get(val.lower())
 
-    if user and user.get("passwordHash"):
-        if not req.password or not _verify_password(req.password, user["passwordHash"]):
-            raise HTTPException(status_code=401, detail="Invalid credentials.")
-
     if user is None:
-        user = _build_new_user_doc(
-            name="Astro Seeker",
-            email=val.lower() if "@" in val else "user@astroprakash.com",
-            phone=val if val.isdigit() else "9876543210",
-            gender="male",
-            dob="1995-08-15",
-            tob="14:30",
-            place="New Delhi, India",
-            auth_provider="legacy",
+        raise HTTPException(status_code=401, detail="Invalid credentials.")
+
+    if not user.get("passwordHash"):
+        raise HTTPException(
+            status_code=401,
+            detail="Password login is not enabled for this account. Please sign in via /api/auth/verify-otp or /api/auth/google.",
         )
+
+    if not _verify_password(req.password, user["passwordHash"]):
+        raise HTTPException(status_code=401, detail="Invalid credentials.")
 
     safe_user = _sanitize_user(user)
     return {
